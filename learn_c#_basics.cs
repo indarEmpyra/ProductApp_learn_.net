@@ -5,8 +5,8 @@
 //? Injection: Constructor Injection, Method Injection, Property Injection
 //? Interfaces
 //? Extension Methods
-//? Design patterns - Singleton, Factory, Observer, Strategy, Decorator, Adapter, Facade, Proxy, Command, Template Method, Builder, Composite, State, Mediator, Flyweight
 //? Attributes: Create custom attributes, use predefined attributes, reflection to read attributes
+//? Design patterns - Singleton, Factory, Observer, Strategy, Decorator, Adapter, Facade, Proxy, Command, Template Method, Builder, Composite, State, Mediator, Flyweight
 
 //? How memory is allocated for static and non-static classes and methods
 //? How multi-threading works in C# and how to make static methods thread-safe
@@ -55,6 +55,7 @@
 //         }
 //     }
 // }
+
 // Use code with caution.
 // Approach 2: Use the Fully Qualified Name, If you only need to use a method once, or if you have two namespaces with identical class names and need to be explicit, you can type out the full path.
 // csharp
@@ -234,6 +235,7 @@
 
 
 //? Classes?
+//MARK: Classes
 // Classes are reference types that can contain fields, properties, methods, events, and other members. 
 // They are used to create objects that can have state and behavior. 
 // Classes can be instantiated using the new keyword, and they support inheritance and polymorphism.
@@ -310,6 +312,9 @@
 // // Instantiation:
 // // User user = new User(); // <-- This line would now throw a compiler error!
 // User user = new User("Alice", 30); // Values are locked in immediately
+
+//$ Can we instantiate a class which constructor is expecting parameters without passing any parameters?
+// No, you cannot instantiate a class that has a constructor expecting parameters without providing those parameters. If you try to do so, the C# compiler will throw an error because it cannot find a matching constructor that takes no arguments.
 
 //# Modifiers:
 // private --> Only within the same class or struct.
@@ -507,6 +512,7 @@
 
 
 //? Interfaces?
+//MARK: Interfaces
 // Interfaces are contracts that define a set of methods and properties that a class must implement.
 // Use case: Interfaces are used to achieve abstraction and multiple inheritance in C#. They allow you to define a contract that classes can implement, 
 // ensuring that they provide specific functionality.
@@ -753,7 +759,20 @@
 //# Abstract classes are exempt. An abstract class can implement some members and leave the rest abstract, deferring full implementation to whatever concrete class derives from it.
 
 //# what does partial keyword mean in c#?
-// In C#, the partial keyword allows you to split the definition of a class, struct, interface, or method across multiple physical files. When your application is compiled, the C# compiler gathers all these scattered pieces and merges them into a single, cohesive type.💡 Why Use the partial Keyword?The partial modifier exists primarily to solve two real-world development challenges:Separation of Auto-Generated Code: Code-generation tools (like the Windows Forms Designer or Entity Framework) can output UI layouts or database models into one file. You can then write your custom business logic in a completely separate file. When the tool regenerates its file, your manual code is never overwritten.Large Codebases & Collaboration: It allows multiple developers to work on different aspects of the same massive class simultaneously without triggering file conflicts in source control.📂 How Partial Classes Work (Example)Instead of cramming everything into one file, you mark the class with partial in both files:File 1: Employee_Authentication.cscsharpnamespace Company.Project
+// In C#, the partial keyword allows you to split the definition of a class, struct, interface, or method across multiple physical files. When your application is compiled, the C# compiler gathers all these scattered pieces and merges them into a single, cohesive type.💡 
+
+//# Why Use the partial Keyword?
+// The partial modifier exists primarily to solve two real-world development challenges: 
+// Separation of Auto-Generated Code: Code-generation tools (like the Windows Forms Designer or Entity Framework) can output UI layouts or database models into one file. You can then write your custom business logic in a completely separate file. When the tool regenerates its file, your manual code is never overwritten.
+
+// Large Codebases & Collaboration: It allows multiple developers to work on different aspects of the same massive class simultaneously without triggering file conflicts in source control.📂 
+
+//# How Partial Classes Work?
+//  (Example)Instead of cramming everything into one file, you mark the class with partial in both files:
+
+// File 1: Employee_Authentication.cs
+
+// csharpnamespace Company.Project
 
 // {
 //     public partial class Employee
@@ -766,7 +785,9 @@
 //         }
 //     }
 // }
-// Use code with caution.File 2: Employee_Payroll.cscsharpnamespace Company.Project
+
+// File 2: Employee_Payroll.cs
+// csharpnamespace Company.Project
 // {
 //     public partial class Employee
 //     {
@@ -778,7 +799,17 @@
 //         }
 //     }
 // }
-// Use code with caution.The Compiled Result:The compiler treats this as a single Employee class containing Username, Salary, Login(), and ProcessPayment().⚠️ Strict Rules for Partial TypesFor the compiler to successfully merge your partial items, they must follow these strict requirements:Same Namespace & Assembly: Every partial part must share the exact same namespace and reside within the same compiled module or project assembly.Matching Modifiers: Access levels (such as public, private, or internal) must match exactly across all parts.Inheritance Merging: If one part inherits an interface, the entire combined class implements it. If one part declares a base class, all parts inherit that base class.Abstract/Sealed Cascade: If you mark a single part as abstract or sealed, the final merged class becomes abstract or sealed automatically.⚙️ What is a Partial Method?The partial keyword can also be applied to methods. This is heavily utilized by code generators to create optional lifecycle hooks:The Signature: A tool declares a method signature in the auto-generated file.The Option: You can optionally implement that method in your custom file to run code when that event happens.The Compilation Magic: If you choose not to implement the partial method, the compiler completely erases the signature and all calls to it. This means zero performance penalty at runtime.csharp// Inside the auto-generated file:
+
+// The Compiled Result:The compiler treats this as a single Employee class containing Username, Salary, Login(), and ProcessPayment().
+
+//# ⚠️ Strict Rules for Partial Types
+// For the compiler to successfully merge your partial items, they must follow these strict requirements:Same Namespace & Assembly: Every partial part must share the exact same namespace and reside within the same compiled module or project assembly.Matching Modifiers: Access levels (such as public, private, or internal) must match exactly across all parts.Inheritance Merging: If one part inherits an interface, the entire combined class implements it. If one part declares a base class, all parts inherit that base class.Abstract/Sealed Cascade: If you mark a single part as abstract or sealed, the final merged class becomes abstract or sealed automatically.
+
+//# ⚙️ What is a Partial Method?
+// The partial keyword can also be applied to methods. This is heavily utilized by code generators to create optional lifecycle hooks:The Signature: A tool declares a method signature in the auto-generated file.The Option: You can optionally implement that method in your custom file to run code when that event happens.The Compilation Magic: If you choose not to implement the partial method, the compiler completely erases the signature and all calls to it. This means zero performance penalty at runtime.csharp
+
+// Inside the auto-generated file:
+
 // partial void OnNameChanged(); 
 
 // // Inside your custom file (Optional):
@@ -1112,9 +1143,75 @@
 
 
 //? Dependency Injection (DI) and Inversion of Control (IoC)
+//MARK: Dependency Injection (DI) and Inversion of Control (IoC)
 // Dependency Injection (DI) is a design pattern that allows a class to receive its dependencies from an external source rather than creating them internally. This promotes loose coupling and makes the code more testable and maintainable. Inversion of Control (IoC) is a broader principle where the control of object creation and dependency management is inverted from the class itself to an external entity, often a DI container.
 
-//# Constructor Injection is a software design pattern where a class's required dependencies are passed directly into its constructor as parameters. Instead of the class creating its own dependent objects internally using the new keyword, an external framework or caller supplies those dependencies at the exact moment the class is instantiated.
+// Types of Dependency Injection:
+// Constructor Injection: Dependencies are provided through a class constructor.
+// Property Injection: Dependencies are set through public properties after object creation.
+// Method Injection: Dependencies are passed as parameters to methods when needed.
+// In modern C#, constructor injection is the most common and recommended approach, especially when using IoC containers like Microsoft.Extensions.DependencyInjection.
+
+//# Constructor injection:
+// Dependencies are passed directly into the class constructor when the object is created. This is the industry-standard default approach and the primary method supported out of the box by the .NET built-in service container
+
+//$ When to use:
+// When the dependency is strictly required for the class to function, or when it needs to be used across multiple methods within the class.
+
+// public interface ICarEngine { void Start(); }
+
+// public class Car
+// {
+//     private readonly ICarEngine _engine;
+
+//     // Dependency is injected here
+//     public Car(ICarEngine engine)
+//     {
+//         _engine = engine ?? throw new ArgumentNullException(nameof(engine));
+//     }
+
+//     public void Drive() => _engine.Start();
+// }
+
+//# Method Injection
+// Dependencies are passed directly as parameters to a specific method where they are needed, rather than to the entire class. 
+//$ When to use: 
+// When the dependency is only required by a single action or method, or if the dependency changes with each call. This is heavily utilized in ASP.NET Core Minimal APIs where services are injected right into the endpoint handler.
+
+// public class ReportGenerator
+// {
+//     // Dependency is passed only to this method
+//     public void Generate(ILogger logger)
+//     {
+//         logger.Log("Generating report...");
+//         // Generation logic
+//     }
+// }
+
+//#  Property (Setter) Injection
+//Dependencies are assigned to public, writable properties after the object has already been instantiated
+
+//$ When to use: 
+// When the dependency is optional, or when you need the flexibility to swap out or initialize the dependency at a later stage.
+
+//Note: The built-in .NET DI container does not support Property Injection natively. If you need this pattern, you generally have to manage it manually or rely on third-party IoC containers like Autofac or Ninject 
+
+// public class NotificationService
+// {
+//     // Optional dependency with a setter
+//     public IEmailValidator Validator { get; set; }
+
+//     public void SendEmail(string message)
+//     {
+//         // Must check for null since it's optional and injected later
+//         Validator?.Validate(message); 
+//         // Send email logic
+//     }
+// }
+
+
+//# Constructor Injection
+//  is a software design pattern where a class's required dependencies are passed directly into its constructor as parameters. Instead of the class creating its own dependent objects internally using the new keyword, an external framework or caller supplies those dependencies at the exact moment the class is instantiated.
 
 // This technique is the industry standard for achieving loose coupling, making applications significantly easier to test, maintain, and extend.
 
@@ -1136,6 +1233,7 @@
 //     public NotificationManager(IEmailService emailService)
 //     {
 //         _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
+//$         nameof(emailService) is a built-in C# operator that returns the string name of the variable, which is useful for debugging and error messages.
 //     }
 
 //     public void NotifyUser(string email, string text)
@@ -1151,10 +1249,21 @@
 
 // The dependency is declared alongside the class name
 // public class ModernNotificationManager(IEmailService emailService)
+// "emailService" is a readonly field automatically generated by the compiler, which is of type IEmailService(which is an interface) and is initialized with the constructor parameter.
+
+
+//$ Could emailService be a class instead of an interface? Yes, but using an interface is preferred for flexibility and testability. It allows you to swap out different implementations without changing the dependent class.
+
+// That means we can send either an interface or a class as a dependency and use it in the same way. The only difference is that if you use a class, you are tightly coupling your code to that specific implementation, which can make testing and future changes more difficult.
+
+// Class or an Interface, we can use their methods in the same way. The only difference is that if you use a class, you are tightly coupling your code to that specific implementation, which can make testing and future changes more difficult.
+
+
 // {
 //     public void NotifyUser(string email, string text)
 //     {
-//         // The parameter is automatically in scope throughout the class
+//        
+// The parameter is automatically in scope throughout the class
 //         emailService.SendEmail(email, text);
 //     }
 // }
@@ -1190,13 +1299,14 @@
 // If you like the structural decoupling provided by constructor injection, you will frequently see these companion patterns in production codebases:
 // The Options Pattern: Used to inject strongly-typed configuration settings into a class via the IOptions<T> interface, following the exact same workflow as constructor injection.
 
-// Factory Pattern: Used alongside DI when you cannot determine a dependency at compile time and need to generate objects dynamically at runtime based on user input or state.
+//# Factory Pattern: Used alongside DI when you cannot determine a dependency at compile time and need to generate objects dynamically at runtime based on user input or state.
 
-// Mediator Pattern (CQRS): Often implemented using libraries like MediatR, this pattern reduces direct constructor-to-constructor dependencies by routing all internal application communication through a single injected mediator service.
+//# Mediator Pattern (CQRS): Often implemented using libraries like MediatR, this pattern reduces direct constructor-to-constructor dependencies by routing all internal application communication through a single injected mediator service.
 
 
 
 //? Structs (value types)?
+//MARK: Structs
 // Structs are value types that are typically used to represent small, lightweight objects. 
 // They are stored on the stack and have value semantics, meaning that when you assign a struct to a new variable, it creates a copy of the 
 // struct rather than referencing the same object in memory.
@@ -1216,6 +1326,7 @@
 
 
 //? Records (immutable types, very common in DTOs)
+//MARK: Records
 // Records are reference types that are designed to be immutable and provide built-in functionality for value-based equality.
 // They are often used for data transfer objects (DTOs) or any scenario where you want to represent data that should not change after it is created.
 // Use case: Records are ideal for representing data that is meant to be immutable, such as configuration settings, data transfer objects, 
@@ -1237,6 +1348,7 @@
 // where you need to represent objects with mutable state and complex behavior. 
 
 //? Nullable reference types
+//MARK: Nullable reference types
 // Nullable reference types are a feature in C# that allows you to indicate whether a reference type can be null or not.
 // By enabling nullable reference types, you can improve code safety and reduce the likelihood of null reference exceptions by explicitly marking reference types as nullable or non-nullable.
 
@@ -1259,6 +1371,7 @@
 
 
 //? Enums
+//MARK: Enums
 // Enums (short for "enumerations") are a distinct value type that consists of a set of named constants called the enumerator list.
 // Enums are used to represent a fixed set of related values in a more readable and maintainable way. 
 // They can be used to define a variable that can only take one of a limited set of values, improving code clarity and reducing the likelihood of errors.  
@@ -1377,26 +1490,26 @@
 // 7. Null-coalescing Operator: ??
 
 
-// Optional chaining operator (?.) is used to access members of an object that may be null without throwing a NullReferenceException.
+//# Optional chaining operator (?.) is used to access members of an object that may be null without throwing a NullReferenceException.
 // Example:
 // string name = person?.Name; // This will return null if person is null, instead of throwing an exception.
 
-// Null-coalescing operator (??) is used to provide a default value when an expression evaluates to null.
+//# Null-coalescing operator (??) is used to provide a default value when an expression evaluates to null.
 // Example:
 // string name = person.Name ?? "Unknown"; // This will return "Unknown" if person.Name is null, instead of returning null.
 
-// Null-coalescing assignment operator (??=) is used to assign a value to a variable only if it is currently null.
+//# Null-coalescing assignment operator (??=) is used to assign a value to a variable only if it is currently null.
 // Example:
 // string name;
 // name ??= "Unknown"; // This will assign "Unknown" to name only if name is currently null, otherwise it will keep its existing value.
 
-// The null-forgiving operator (!) is used to suppress the compiler's warning about potential null reference exceptions when you are 
+//# The null-forgiving operator (!) is used to suppress the compiler's warning about potential null reference exceptions when you are 
 //  certain that a value will not be null.
 // Example:
 // string name = person!.Name; // This tells the compiler that person will not be null, even if it cannot be statically determined, 
 // and allows you to access the Name property without a warning about potential null reference exceptions. 
 
-// The null-conditional operator (?.) is used to access members of an object that may be null without throwing a NullReferenceException.
+//# The null-conditional operator (?.) is used to access members of an object that may be null without throwing a NullReferenceException.
 // Example: 
 // string name = person?.Name; // This will return null if person is null, instead of throwing an exception.
 
@@ -1474,6 +1587,7 @@
 
 
 //? <> (Generic Types in C#)
+//MARK: Generics
 // Generic types allow you to define classes, interfaces, and methods with a placeholder for the type of data they store or use. 
 // This allows for code reusability and type safety.
 // Example of a Generic Type:
@@ -1493,6 +1607,7 @@
 // } 
 
 //? Collections in C#
+//MARK: Collections
 // Collections are data structures that can hold multiple values. They are part of the System.Collections namespace and include various 
 // types such as List<T>, Dictionary<TKey, TValue>, HashSet<T>, and IEnumerable<T>. 
 // Collections provide methods for adding, removing, and manipulating data, making it easier to work with groups of related objects.
@@ -1563,6 +1678,7 @@
 
 
 //? Extension method
+//MARK: Extension Methods
 // Extension methods allow you to add new methods to existing types without modifying the original type or creating a new derived type.
 // They are defined as static methods in a static class, and the first parameter of the method specifies the type that the method operates on, preceded by the "this" keyword.
 
@@ -1586,6 +1702,7 @@
 // bool isEmpty = myString.IsNullOrEmpty(); // This will return false because myString is not null or empty.
 
 //? Attributes in C#
+//MARK: Attributes
 // Attributes are a way to add metadata to your code, which can be used to provide additional information about classes, methods, properties, and other code elements.
 // Example:
 // [Obsolete("This method is obsolete. Use NewMethod instead.")]
@@ -1636,3 +1753,148 @@
 
 
 
+
+//? How memory is allocated for static and non-static classes and methods
+//MARK: Memory Allocation
+// Every type (static or not) has its code (JIT-compiled IL) and metadata loaded once into the
+// "high-frequency heap" / Method Table when the type is first touched. That part never duplicates,
+// whether the class is static or not - there's only ever one copy of a method's compiled instructions.
+// What differs is the DATA:
+
+// Static classes/members:
+// - Static fields live in a single block of memory tied to the TYPE itself, allocated when the type is
+//   first used (triggering the type initializer / static constructor), not when an object is created.
+// - This block persists for the lifetime of the AppDomain/process - it is not eligible for GC until the
+//   app itself unloads, so a static field holding a large object is effectively a permanent reference
+//   (a common source of "memory leaks" in long-running apps).
+// - Because there is exactly one copy, all callers/threads share the exact same static field storage.
+
+// Non-static (instance) classes:
+// - Each "new ClassName()" allocates a fresh block on the managed heap sized for that object's instance
+//   fields (plus a header: a pointer to the Method Table + sync block index). Every instance gets its
+//   own independent copy of instance fields.
+// - Instance methods are still stored ONCE per type (like static methods) - what makes them "instance"
+//   methods is that the compiler secretly passes a hidden first parameter, the "this" pointer, so the
+//   one shared method body knows which object's fields to read/write.
+// - Instance objects become eligible for garbage collection as soon as nothing references them anymore.
+
+// Value types (structs) add another dimension: a struct instance (unless boxed) is stored inline -
+// on the stack for a local variable, or inline inside the containing object if it's a field - rather
+// than as a separate heap allocation. But a struct's static fields still live in the same per-type
+// static storage described above, exactly like a class's static fields.
+
+//# Quick summary
+// - Code (method bodies): one copy per type, shared by everyone, static or instance.
+// - Static data: one copy per type, lives for the app's lifetime.
+// - Instance data: one copy per object, lives on the heap, collected once unreachable.
+
+
+
+
+//? How multi-threading works in C# and how to make static methods thread-safe
+//MARK: Multithreading
+// A process can run multiple threads, and (unlike separate processes) all threads of one process share
+// the same memory space - including that single per-type block of static data described above. That
+// sharing is exactly what makes static state dangerous under multi-threading: two threads calling the
+// same static method at the same time are reading/writing the SAME static fields concurrently.
+
+//# Ways to create/run concurrent work in C#
+// - System.Threading.Thread: a raw OS thread, low-level, rarely used directly today.
+// - ThreadPool: a managed pool of reusable worker threads (QueueUserWorkItem), avoids the cost of
+//   spinning up a new OS thread per unit of work.
+// - Task / Task<T> (TPL): the modern, preferred abstraction - built on top of the ThreadPool, composable
+//   with async/await, cancellation, and continuations (see next section).
+// - Parallel.For / Parallel.ForEach / PLINQ: data-parallelism helpers that fan a loop or LINQ query out
+//   across multiple threads automatically.
+
+//# Why static methods are the risky spot
+// An instance method is naturally safer by default because each thread typically works with its own
+// object instance (its own copy of instance fields). A static method has no "own copy" - if it reads or
+// mutates a static field, every thread is contending for the same memory, which can produce race
+// conditions (lost updates, torn reads) or corrupted state if two threads interleave mid-operation.
+
+//# How to make a static method thread-safe
+// 1. Prefer statelessness: if a static method only reads its parameters and returns a result without
+//    touching any static/shared field (e.g. Math.Max, Calculator.Add), it's already thread-safe - there's
+//    nothing shared to race on. This is the best option whenever possible.
+// 2. lock (Monitor): wrap access to shared static mutable state in a lock on a dedicated private static
+//    readonly object, so only one thread can execute that critical section at a time.
+//    private static readonly object _lock = new object();
+//    private static int _counter;
+//    public static void Increment()
+//    {
+//        lock (_lock)
+//        {
+//            _counter++;
+//        }
+//    }
+// 3. Interlocked: for simple numeric operations (increment, add, compare-and-swap), Interlocked.Increment
+//    / Interlocked.CompareExchange are lock-free and cheaper than a full lock.
+// 4. Concurrent collections: use System.Collections.Concurrent (ConcurrentDictionary<TKey,TValue>,
+//    ConcurrentQueue<T>, etc.) instead of a plain Dictionary/List behind a static field - they handle
+//    their own internal synchronization.
+// 5. Immutability: if the shared static data never changes after creation (e.g. a static readonly
+//    configuration object built once at startup), there's nothing to race on - concurrent reads of
+//    immutable data are always safe.
+// 6. [ThreadStatic] / ThreadLocal<T>: when you want "static-like" convenience but each thread should get
+//    its OWN independent copy of the data (no sharing at all), rather than truly shared state.
+// 7. Lazy<T>: for thread-safe one-time lazy initialization of a static singleton, Lazy<T> (with its
+//    default thread-safety mode) handles the locking for you instead of hand-rolling double-checked
+//    locking.
+// Note: a type's static CONSTRUCTOR is already guaranteed thread-safe by the CLR - it runs exactly once,
+// and any thread that touches the type while it's running blocks until it finishes. That guarantee does
+// NOT extend to ordinary static methods you write - the responsibility for those is on you.
+
+
+
+//? Async await and Task Parallel Library (TPL) for asynchronous programming
+//MARK: Async/Await and Task Parallel Library (TPL)
+// The Task Parallel Library (System.Threading.Tasks) represents a unit of asynchronous work as a
+// Task (no result) or Task<T> (produces a result of type T). async/await is compiler syntax sugar built
+// on top of Task - it lets you write asynchronous code that reads top-to-bottom like synchronous code,
+// instead of manually chaining .ContinueWith callbacks.
+
+//# What the compiler actually does with async/await
+// Marking a method "async" and using "await" inside it makes the compiler rewrite that method into a
+// state machine. At each "await", the method's execution is suspended and control returns to the CALLER
+// immediately (the calling thread is freed up to do other work) rather than blocking. When the awaited
+// Task completes, the state machine resumes the method from where it left off - possibly on a different
+// thread pool thread - via a continuation the compiler wired up automatically.
+
+// public async Task<string> GetDataAsync()
+// {
+//     Console.WriteLine("Starting...");
+//     string result = await FetchFromServerAsync(); 
+// control returns to caller here, doesn't block but the method is suspended. Await unwraps the Task<string> result from FetchFromServerAsync() and resumes when it completes.
+
+//     Console.WriteLine("Got: " + result);          // resumes here once the Task completes
+//     return result;
+// }
+
+//# CPU-bound vs I/O-bound work - use the right tool
+// - I/O-bound (network calls, file/database access): use the async APIs the framework already provides
+//   (HttpClient.GetAsync, DbContext.SaveChangesAsync, etc.). While awaiting I/O, NO thread is occupied at
+//   all - the OS notifies .NET when the I/O completes, so this scales very well under load.
+
+// - CPU-bound (heavy computation): wrap it in Task.Run(() => DoWork()) to push it onto a ThreadPool
+//   worker thread so it doesn't block the calling thread (e.g. a UI thread). Unlike I/O-bound work, this
+//   DOES occupy a thread for the duration of the computation.
+
+//# Composing multiple tasks (TPL helpers)
+// - Task.WhenAll(task1, task2, ...): await all of them concurrently, completes when every task is done
+//   (much faster than awaiting each one in sequence for independent operations).
+// - Task.WhenAny(task1, task2, ...): completes as soon as the first one finishes (useful for timeouts /
+//   "whichever responds first" scenarios).
+// - Parallel.For / Parallel.ForEach: data-parallelism for CPU-bound loops, spreading iterations across
+//   multiple threads.
+
+//# Practical rules of thumb
+// - Prefer "async Task" over "async void" everywhere except top-level event handlers - exceptions thrown
+//   inside an "async void" method cannot be caught by the caller with a normal try/catch and will crash
+//   the process; exceptions inside an "async Task" are captured on the Task and rethrown when you await it.
+// - ConfigureAwait(false): in library code (not UI/ASP.NET request-scoped code), awaiting with
+//   ConfigureAwait(false) tells the continuation it doesn't need to resume on the original
+//   synchronization context/thread, avoiding unnecessary context-switch overhead (and some deadlock risks).
+// - "async" all the way: once a method is async, its callers generally need to be async too (and await
+//   it) - avoid calling .Result or .Wait() on a Task, which blocks the calling thread and can deadlock in
+//   UI/ASP.NET contexts that have a synchronization context.

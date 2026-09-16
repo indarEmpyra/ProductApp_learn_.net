@@ -1,4 +1,21 @@
 //? What is appsettings.json?
+//? what is LaunchSettings.json?
+//? what is Web.config?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//? What is appsettings.json?
 // It's the default configuration file for ASP.NET Core apps — a plain JSON file, checked into source control,
 // holding settings the app needs at runtime but that aren't compiled into the code: connection strings,
 // logging levels, feature flags, third-party API base URLs, etc. It ships in this project at the root:
