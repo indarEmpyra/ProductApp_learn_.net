@@ -112,6 +112,70 @@
 
 /****************************************************************************************************************************************** */
 
+//? How to implement CORS in .NET 6 or .NET 7?
+// Add builder.Services.AddCors() before builder.Build(). Inside this method, define your specific origin requirements.
+
+// Step 1: Register the CORS Service
+// var builder = WebApplication.CreateBuilder(args);
+
+// // Define a policy name string
+// var myAllowSpecificOrigins = "_myAllowSpecificOrigins";
+
+// // Add CORS services to the container
+// builder.Services.AddCors(options =>
+// {
+//     options.AddPolicy(name: myAllowSpecificOrigins,
+//                       policy =>
+//                       {
+//                           policy.WithOrigins("https://localhost:3000", "https://example.com")
+//                                 .AllowAnyHeader()
+//                                 .AllowAnyMethod();
+//                       });
+// });
+
+// builder.Services.AddControllers();
+
+
+// Step 2: Enable the CORS Middleware
+// // Apply CORS policy here
+// app.UseCors(myAllowSpecificOrigins);
+
+//# Alternative Implementation Options
+
+//$ Instead of hardcoding URLs, read your allowed domains dynamically from your appsettings.json configuration file:appsettings.jsonjson{
+//   "Cors": {
+//     "AllowedOrigins": [ "https://localhost:3000", "https://myfrontend.com" ]
+//   }
+// }
+
+// var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string();
+
+// builder.Services.AddCors(options =>
+// {
+//     options.AddPolicy("ConfigAppCors", policy =>
+//     {
+//         policy.WithOrigins(allowedOrigins)
+//               .AllowAnyHeader()
+//               .AllowAnyMethod();
+//     });
+// });
+
+// app.UseCors("ConfigAppCors");
+
+
+//$ . Attribute-Based Routing (Controller Level)
+// If you want to define a policy but only enforce it on specific endpoints, you can leave app.UseCors() out of the global middleware and use the [EnableCors] attribute instead
+// using Microsoft.AspNetCore.Cors;
+
+// [ApiController]
+// [Route("[controller]")]
+// [EnableCors("_myAllowSpecificOrigins")] // Applies to all actions in this controller
+// public class WeatherForecastController : ControllerBase
+// {
+//     [HttpGet]
+//     public IEnumerable<WeatherForecast> Get() => ...
+// }
+
 
 //? Conventions:
 // 1. Class names should be in PascalCase (e.g., TaskService, ITaskRepository).

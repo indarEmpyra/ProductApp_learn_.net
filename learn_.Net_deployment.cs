@@ -813,6 +813,8 @@
 
 # endregion
 
+
+
 #region OfficeApp
 
 //Root cause: HttpContext.Current.Request.ServerVariables (used throughout OneFlowAdapter/OneFlow.BusinessLayer for things like remote IP, user-agent tracking, pilot/demo server detection) depends on IServerVariablesFeature, which is only supplied by the IIS in-process hosting module. It doesn't exist when the app runs on Kestrel directly (dotnet run), so any request touching those code paths — like login — crashed with Feature ... IServerVariablesFeature is not available.
@@ -941,7 +943,33 @@
 
 # region deployment files
 
-// When you run a dotnet build command on a .NET Core / .NET application, the build system compiles your source code and generates a set of binaries and supporting configuration files. These artifacts are placed in the bin/Debug/<framework>/ or bin/Release/<framework>/ directory.Here are all the standard files you will find in a .NET build folder:🚀 Primary BinariesProjectName.dll: The compiled application or library. It contains the code translated into Intermediate Language (IL).ProjectName.exe: The executable file (on Windows) used to run the application. On non-Windows platforms, an extensionless executable binary is generated instead.⚙️ Configuration & MetadataProjectName.runtimeconfig.json: An essential file telling the .NET host exactly which shared runtime version (e.g., .NET 8.0) and settings to use to run the application.ProjectName.deps.json: The dependency manifest. It lists all internal and external dependencies (like NuGet packages) and their exact versions.🛠️ Debugging & Compilation ArtifactsProjectName.pdb: Program Database (symbol) files. They map the compiled IL code back to your original C# source lines for debugging.ProjectName.xml: Optional XML documentation generated from your code comments (if enabled in your .csproj).📦 Dependencies & AssetsThird-Party .dll Files: Copy-local assemblies from NuGet packages or referenced projects needed at runtime.appsettings.json / appsettings.Development.json: Application configuration files copied from your project root (common in ASP.NET Core).wwwroot/ folder: For web applications, static assets like HTML, CSS, JavaScript, and images are copied over.What about the obj/ folder?While the bin/ folder contains your finalized deployment-ready output, the build also relies on an obj/ folder. This acts as a temporary workspace containing:project.assets.json: Generated during the package restore phase to map NuGet dependencies..nuget.g.props and .nuget.g.targets: Generated MSBuild scripts.Partial/Incremental build cache files: Used to make consecutive compiles faster.
+// When you run a dotnet build command on a .NET Core / .NET application, the build system compiles your source code and generates a set of binaries and supporting configuration files. 
+// These artifacts are placed in the bin/Debug/<framework>/ or bin/Release/<framework>/ directory.Here are all the standard files you will find in a .NET build folder:🚀 
+// Primary Binaries
+// ProjectName.dll: The compiled application or library. It contains the code translated into Intermediate Language (IL).ProjectName.exe: The executable file (on Windows) used to run the application. On non-Windows platforms, an extensionless executable binary is generated instead.
+// ⚙️ Configuration & MetadataProjectName.runtime
+// config.json: An essential file telling the .NET host exactly which shared runtime version (e.g., .NET 8.0) and settings to use to run the application.
+
+// ProjectName.deps.json: The dependency manifest. It lists all internal and external dependencies (like NuGet packages) and their exact versions.
+
+// 🛠️ Debugging & Compilation Artifacts
+// ProjectName.pdb: Program Database (symbol) files. They map the compiled IL code back to your original C# source lines for debugging.
+// ProjectName.xml: Optional XML documentation generated from your code comments (if enabled in your .csproj).
+
+// 📦 Dependencies & Assets
+// Third-Party .dll Files: Copy-local assemblies from NuGet packages or referenced projects needed at runtime.
+
+// appsettings.json / appsettings.Development.json: Application configuration files copied from your project root (common in ASP.NET Core).
+
+// wwwroot/ folder: For web applications, static assets like HTML, CSS, JavaScript, and images are copied over.
+
+// What about the obj/ folder?
+// While the bin/ folder contains your finalized deployment-ready output, the build also relies on an obj/ folder. This acts as a temporary workspace containing:
+
+// project.assets.json: Generated during the package restore phase to map NuGet dependencies.
+
+// .nuget.g.props and .nuget.g.targets: Generated MSBuild scripts.
+// Partial/Incremental build cache files: Used to make consecutive compiles faster.
 
 #endregion
 
@@ -950,7 +978,122 @@
 
 
 
+//? Hosting OneFlowAPI in IIS: step-by-step notes
 
+// Terms. IIS has sites (own port or hostname) and applications (a sub-path under a site). For this project you create an application under the existing Default Web Site, not a new site. That gives http://localhost/OneFlowAPI, and the React app's path oneflowapi/api/... matches it (IIS ignores case). A separate-site option is covered at the end, with a caveat.
+
+// What I verified on your machine and what I didn't. Steps 1-8 follow what we did and saw here. The IIS feature installation in Part A is general Windows/IIS knowledge, so double-check it on a fresh machine.
+
+//# Part A: One-time machine prerequisites
+// You need administrator rights on the PC for all of these.
+
+//# IIS is installed.
+// Open Start → "Turn Windows features on or off".
+// Tick Internet Information Services → Web Management Tools → IIS Management Console. Click OK and restart if asked.
+// Check: open http://localhost/ in a browser. You should see the IIS welcome page.
+// .NET 8 Hosting Bundle is installed.
+// Download "ASP.NET Core Hosting Bundle" for .NET 8 from dotnet.microsoft.com and run it.
+// Install it after IIS. If you install it first, run the installer again with "Repair".
+// Restart IIS in an admin terminal: net stop was /y then net start w3svc.
+// Check: the file C:\Program Files\IIS\Asp.Net Core Module\V2\aspnetcorev2.dll exists. On your machine it does.
+// .NET SDK for building. You have SDK 9, which builds net8.0 projects.
+// Network access. The VPN (or office network) must be connected so the SQL Server is reachable.
+
+
+//# Part B: Create the app pool
+// An app pool is the worker process IIS runs your app in.
+
+// Press Start, type inetmgr, right-click Internet Information Services (IIS) Manager and choose Run as administrator.
+// In the left tree click Application Pools. Click Add Application Pool… on the right.
+// Fill in:
+// Name: OneFlowAPI
+// .NET CLR version: No Managed Code. This is required: ASP.NET Core runs its own runtime.
+// Managed pipeline mode: Integrated.
+// Click OK.
+
+//# Part C: Create the application under Default Web Site
+// In the left tree expand Sites, right-click Default Web Site, and choose Add Application….
+// Fill in:
+// Alias: OneFlowAPI
+// Application pool: click Select… and choose OneFlowAPI
+// Physical path: C:\Users\IndrjitKumar\EmpyraWork\.Net\OneFlowAPI
+// Click OK. The app now appears under Default Web Site in the tree.
+// The same thing from an admin shell:
+// $ac = "$env:windir\System32\inetsrv\appcmd.exe"
+// & $ac add apppool /name:OneFlowAPI /managedRuntimeVersion:""
+// & $ac add app /site.name:"Default Web Site" /path:/OneFlowAPI /physicalPath:"C:\Users\IndrjitKumar\EmpyraWork\.Net\OneFlowAPI" /applicationPool:OneFlowAPI
+
+
+//# Part D: Give the pool permission to the folder
+// In File Explorer right-click the OneFlowAPI folder → Properties → Security → Edit → Add.
+// Click Locations…, choose your computer name (not the domain), then type IIS AppPool\OneFlowAPI and click Check Names. If the name isn't found, it's almost always the wrong Location.
+// Tick Modify, apply, and confirm. The app needs write access for logs.
+// If you later see access-denied errors, also grant Read & execute on the parent folders up to your user folder. We didn't confirm that this is needed on your machine.
+
+
+//# Part E: Unlock IIS config sections
+// The repo's web.config sets handlers and modules, and IIS can lock those by default.
+
+// In the same admin shell run:
+
+// $ac = "$env:windir\System32\inetsrv\appcmd.exe"
+// & $ac unlock config -section:system.webServer/modules
+// & $ac unlock config -section:system.webServer/handlers
+// Or in IIS Manager: click the machine name → Configuration Editor → choose the section system.webServer/modules → Unlock Section on the right. Repeat for handlers.
+
+
+//# Part F: Database connection (VPN on)
+// Edit the connection string in both places, pointing at the same working database:
+// ConnectionStrings:DefaultConnection in appsettings.json.
+// OneFlow.DataAccess.Properties.Settings.OneFlowDBConnectionString in web.config.
+// Don't commit those edits (they contain credentials).
+
+
+//# Part G: Build
+// web.config runs bin\Debug\net8.0\OneFlowAPI.exe, so the build must be a Debug one:
+
+
+// cd C:\Users\IndrjitKumar\EmpyraWork\.Net\OneFlowAPI
+// dotnet build OneFlowAPI.csproj -c Debug
+// In VS Code with the workspace file: Ctrl+Shift+B.
+
+//# Part H: Test
+// Open http://localhost/OneFlowAPI/swagger. The first load is slow (cold start). A Swagger page means success.
+// Check the lowercase path the frontend uses: http://localhost/oneflowapi/swagger/v1/swagger.json should return JSON.
+// Frontend: base URL set to http://localhost/ in helper.js, run npm start, then watch the browser's Network tab.
+// Restarting the app
+// After changing appsettings.json or web.config, the app restarts by itself. To force one without editing the file, in IIS Manager open Application Pools, right-click OneFlowAPI and choose Recycle.
+// In-process startup failures are cached, so fix the cause and then recycle.
+// After code changes, rebuild.
+
+
+
+//# Errors and what they mean
+//# Error	Cause	Fix
+// 500.19, code 0x80070021: "section cannot be used at this path… locked"	IIS locks modules or handlers	Part E
+// 500.19, code 0x80070005	The pool can't read web.config or the folder	Part D
+// 500.19 about a missing handler/module AspNetCoreModuleV2	Hosting Bundle missing or installed before IIS	Reinstall bundle with Repair, restart IIS
+// 500.30 ANCM In-Process Start Failure	The app crashed during startup	Event Viewer → Windows Logs → Application; or run dotnet bin\Debug\net8.0\OneFlowAPI.dll from the project folder to see the exception
+// 500.31 native dependencies not found	.NET 8 runtime missing	Install the Hosting Bundle
+// "An error occurred while starting the application" + SqlException … error 40 / network name no longer available	DB host unreachable	Connect the VPN, test port 1433, recycle
+// Cannot open database "…" requested by the login	Wrong database name or the login lacks access	Part F, with the right database from your team
+// 503 Service Unavailable	App pool stopped (often after repeated crashes)	Start the pool in IIS Manager; fix the crash first
+// 404 on /OneFlowAPI/…	App not created, or wrong alias or physical path	Parts C, G
+// Build error "file is being used by another process" / MSB3027	IIS has the DLL locked	Stop or recycle the pool, or use the app_offline.htm task
+// CORS error in the browser	Origin not allowed	Allowed origins are http://localhost:3000 and http://localhost (Start.cs:124)
+// First request very slow after idle	Pool shuts down after 20 idle minutes	Normal. Optionally set the pool's Idle Time-out to 0
+
+
+//# Caveats
+// This points IIS at the source folder, a dev convenience. Production deploys use dotnet publish and a published folder.
+// Release builds won't run: web.config references bin\Debug.
+// web.config has ASPNETCORE_ENVIRONMENT=Development, so the app runs in Development mode.
+// HTTPS: only an HTTP binding is assumed. If you add HTTPS, UseHttpsRedirection will start redirecting, which can interfere with CORS from http://localhost:3000.
+// web.config in the repo contains a plaintext DB password. Don't paste it into chats, tickets or screenshots.
+// Optional: a separate site instead
+// IIS Manager → Sites → Add Website…, give it a name, a physical path, the OneFlowAPI pool, and a port such as 8081. 
+
+// The URL becomes http://localhost:8081/. Caveat: the API is then at the site root (/api/...), but the frontend adds oneflowapi/, so calls wouldn't match unless you also add UsePathBase("/oneflowapi") in the backend. That's why the application under Default Web Site is the right choice here.
 
 
 

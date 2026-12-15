@@ -25,7 +25,7 @@
 
 
 // Yes, you can absolutely use a method from a different namespace. 
-// To do this, you either type out the fully qualified name of the method's class (e.g., NamespaceName.ClassName.MethodName()) or use an import directive at the top of your file (like using NamespaceName; in C# or import in Java) so you can call the method directly.
+// To do this, you either type out the fully qualified name of the method's class (e.g., NamespaceName.ClassName.MethodName()) or use an import directive at the top of your file (like "using" NamespaceName; in C# or "import" in Java) so you can call the method directly.
 
 //# Why Do We Have Different Namespaces?
 // Namespaces serve as virtual folders or logical containers for your code. Without them, managing code in medium to large applications would be a nightmare for two primary reasons:
@@ -78,7 +78,7 @@
 // System.String.Concat: Joins two text strings together using String in System.
 // System.DateTime.Now: Gets the current date and time using DateTime in System.
 
-//Note: System is a namespace. 
+//Note: System is a namespace.  
 // It is the most fundamental namespace in C# and contains the core classes you use every day.Here is how namespaces, classes, and methods fit together, along with how to use the using directive to clean up your code.
 
 //# Understanding the Hierarchy
@@ -140,7 +140,7 @@
 //     }
 // }
 
-//Note: # system and system.IO are two different name spaces ?? If no, then why did we have to import Syatem.IO again ?? wasn't just the system enough ??
+//Note: # system and system.IO are two different name spaces ?? If no, then why did we have to import System.IO again ?? wasn't just the system enough ??
 // No. Importing System is not enough to use System.IO. 
 // While they are closely related, C# treats them as two distinct namespaces.
 
@@ -150,7 +150,7 @@
 // System.IO is a subfolder inside the main folder. It contains file-handling tools like File and Directory.
 // In C#, importing a main folder does not automatically import its subfolders. Each sub-namespace must be explicitly imported.
 
-// Code Comparison
+//# Code Comparison
 // Here is how the compiler sees your shortcuts based on your using directives:
 // If you only write using System;✅
 //   You can type Console instead of System.Console.❌ 
@@ -159,7 +159,7 @@
 // You can type Console.✅ 
 // You can type File.
 
-// Why does C# work this way?
+//# Why does C# work this way?
 // Performance: It keeps the compiler efficient by only searching the specific locations you ask it to search.
 // Naming Conflicts: It prevents name clashes. If System automatically imported every sub-namespace, a class named File in one subfolder might conflict with a class named File in another subfolder.
 
@@ -184,7 +184,8 @@
 // System.Collections: Contains older, non-generic collection types(like ArrayList or Hashtable). It provides the classic, non-generic IEnumerable interface.
 // System.Collections.Generic: Contains modern, type-safe collection types(like List<T> or Dictionary<TKey, TValue>). It provides the generic IEnumerable<T> interface used in the previous example.
 
-// Classes and Interfaces
+
+//# Classes and Interfaces
 // In the specific snippet you provided, System.Collections and System.Collections.Generic are namespaces, so they contain types rather than being classes themselves.Here are the prominent classes and interfaces that live inside them:
 // Inside System.Collections.Generic
 // List<T>: A dynamic array class that automatically resizes.
@@ -278,7 +279,7 @@
 // In C#, every class has a constructor, even if you do not write one explicitly. The primary difference lies in whether you use the compiler-generated default constructor or define a custom constructor to control object initialization
 
 
-// Class Without Explicit Constructor
+//$ Class Without Explicit Constructor
 // When you omit a constructor, C# provides an empty, parameterless one behind the scenes. It allocates memory and sets fields to their default language types.
 
 // public class User
@@ -293,7 +294,7 @@
 // user.Age = 30;
 
 
-// Class With Custom Constructor
+//$ Class With Custom Constructor
 // Writing your own constructor stops the compiler from generating the automatic default one. This forces developers to supply specific arguments right at the moment of creation 
 
 // public class User
@@ -442,7 +443,7 @@
 //# What does stateless container mean? what does stateless mean in this context?
 // Stateless means that the class does not maintain any internal state or instance-specific data. In other words, it does not have instance variables that can change over time or differ between objects because there are no objects of a static class. All its members (methods, properties, fields) are static and shared across the entire application.
 
-// Key Reasons to Use a Static Class:
+//$ Key Reasons to Use a Static Class:
 
 // Enforce Design Constraints: It acts as a safety guard. The compiler actively prevents developers from accidentally instantiating the class using the new keyword or adding instance-level variables.
 
