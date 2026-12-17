@@ -1,3 +1,138 @@
+/*================================================================================================================*/
+//? What do we get when we build / publish a .NET web app? (folders, files, and what is inside each)
+/*================================================================================================================*/
+// Checked on a demo ASP.NET Core web project published with `dotnet publish -c Release` (.NET 9 SDK), and on this
+// project's own bin/Debug/net9.0 folder. File names use "ProductApp" — it is always <AssemblyName> from the .csproj.
+
+//# "build" and "publish" are different commands that produce different folders
+//   dotnet build     -> bin/<Configuration>/<TFM>/            e.g. bin/Debug/net9.0/   (for running/debugging on YOUR machine)
+//   dotnet publish   -> bin/<Configuration>/<TFM>/publish/    or any folder given with -o  (for DEPLOYING to a server)
+// Publish = build + collect ONLY what the server needs + generate web.config. Copy this folder to the server.
+//   dotnet publish -c Release -o C:\inetpub\ProductApp
+
+//# A. The publish folder (what you copy to IIS / a server)
+
+// publish/
+//   ProductApp.dll                          <- YOUR compiled code
+//   ProductApp.exe                          <- Windows launcher (apphost) that starts ProductApp.dll
+//   ProductApp.pdb                          <- debug symbols
+//   ProductApp.deps.json                    <- dependency manifest
+//   ProductApp.runtimeconfig.json           <- which .NET runtime to use + runtime settings
+//   ProductApp.staticwebassets.endpoints.json <- manifest for serving wwwroot files (.NET 9)
+//   web.config                              <- tells IIS how to start the app (auto-generated for web projects)
+//   appsettings.json                        <- config copied from the project
+//   appsettings.Development.json
+//   appsettings.Production.json
+//   wwwroot/                                <- static files (html/css/js/images), ONLY if the project has a wwwroot folder
+//   Microsoft.EntityFrameworkCore.dll ...   <- every NuGet package DLL the app uses (EF Core, SqlClient, Swashbuckle...)
+//   runtimes/<rid>/native/...               <- OS-specific native DLLs some packages need (e.g. SqlClient's win-x64 files)
+//   <culture folders> (de, fr, ja, ...)     <- translated resource DLLs that come with some packages (e.g. Humanizer)
+
+//# B. What each file contains
+
+//# ProductApp.dll — your application
+// All your C# (Controllers, Services, Models, Data, Migrations, Program.cs) compiled into ONE assembly, stored as
+// IL (Intermediate Language), not machine code. The runtime's JIT compiles IL to machine code when the app runs.
+// Includes: the migrations (they are just classes), your DbContext, embedded resources.
+// Does NOT include: the .cs source files, learn_*.cs notes (they are compiled in, but only as code — they are
+// not shipped as text), Properties/launchSettings.json, ProductApp.http, .sln/.csproj.
+
+//# ProductApp.exe — the "apphost"
+// A tiny native launcher (about 160 KB). Double-click or run it and it finds the .NET runtime and runs ProductApp.dll.
+// Windows only. On Linux/macOS you get an extensionless executable named ProductApp instead.
+// IIS in-process hosting does NOT use it (ANCM loads the DLL directly); out-of-process hosting and web.config's
+// processPath="dotnet" argument="ProductApp.dll" do use the dll (or the exe).
+
+//# ProductApp.pdb — symbols
+// Maps IL back to your source lines so stack traces show file names and line numbers and debuggers can step through.
+// Safe to leave out for a locked-down production box, but keeping it gives much better exception stack traces.
+
+//# ProductApp.deps.json — "dependency manifest"
+// A JSON list of everything the app needs: every NuGet package + version (Microsoft.EntityFrameworkCore 9.0.12,
+// Swashbuckle.AspNetCore 10.1.7 ...) and exactly which DLL files and native runtimes belong to each one.
+// The .NET host reads it at startup to decide which DLLs to load and from where. Don't edit it by hand.
+
+//# ProductApp.runtimeconfig.json — "which runtime and runtime settings"
+// Small JSON file. For this project it says:
+//   "tfm": "net9.0"
+//   "frameworks": [ Microsoft.NETCore.App 9.0.0, Microsoft.AspNetCore.App 9.0.0 ]     <- required shared runtimes
+//   "configProperties": { "System.GC.Server": true, ... }                               <- GC / runtime switches
+// If the server doesn't have a matching .NET 9 runtime (or the Hosting Bundle for IIS), the app won't start (500.31).
+// Rolls forward to newer patch versions automatically (9.0.0 means "9.0.0 or newer 9.0.x").
+
+//# web.config — only for IIS
+// Auto-generated at publish time for ASP.NET Core apps. Tells IIS: "load the ASP.NET Core Module (ANCM), start this
+// app, hosting model InProcess/OutOfProcess, stdout log settings". Not used by Kestrel/Linux/Docker. If you already
+// have a web.config in the project root, publish uses and updates yours instead of generating a new one.
+// (See the IIS notes above, and the warning about plaintext passwords inside web.config.)
+
+//# appsettings.json, appsettings.Development.json, appsettings.Production.json — configuration
+// Copied unchanged from the project root. appsettings.json is always loaded; the file named after the current
+// ASPNETCORE_ENVIRONMENT (Development / Production) is layered on top and overrides matching keys.
+// They contain the connection string, logging levels, JWT settings, etc. — so the published folder can contain
+// secrets. Treat the folder (and any zip of it) as sensitive. See learn_Net_config_appsetting_launchSettings.cs.
+
+//# wwwroot/ — static files
+// Only appears if the project has a wwwroot folder. Contents are served as-is by app.UseStaticFiles() /
+// MapStaticAssets(). In .NET 9 publish also pre-compresses them: index.html, index.html.br (Brotli), index.html.gz.
+// A pure Web API (like ProductApp, no wwwroot folder) won't have it.
+
+//# ProductApp.staticwebassets.endpoints.json
+// Manifest used by MapStaticAssets() (new in .NET 9) — lists each static file, its URL, ETag, and compressed
+// variants. Present even when wwwroot is empty. Safe to ignore.
+
+//# Package DLLs (Microsoft.*.dll, Swashbuckle.*.dll, Azure.*.dll ...)
+// Each NuGet package you reference (and ITS dependencies, transitively) is copied beside your DLL.
+// Framework DLLs (System.*.dll, Microsoft.AspNetCore.*.dll) are NOT copied — they come from the installed shared runtime.
+// Rule: if a DLL is missing on the server you get FileNotFoundException/"Could not load file or assembly" at runtime.
+
+//# runtimes/ folder
+// Platform-specific native/managed DLLs picked by OS + CPU: runtimes/win-x64/native/..., runtimes/unix/lib/...
+// Packages like Microsoft.Data.SqlClient ship one binary per OS; .NET chooses the right one at runtime.
+// Keep this folder — deleting it breaks database access on some machines.
+
+//# Language folders (af, ar, de, fr, ja, zh-Hans ...)
+// "Satellite assemblies" — each holds translated strings for one culture, shipped by packages like Humanizer.
+// You don't use them directly. Can be trimmed with <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+// in the .csproj to shrink the output.
+
+//? C. What does NOT get published (stays on your dev machine)
+//   *.cs source files, *.csproj, *.sln, Properties/launchSettings.json (only used by `dotnet run` / VS),
+//   Controllers/ Services/ Models/ folders (they're inside ProductApp.dll), Migrations/ folder (also compiled in),
+//   obj/ folder, ProductApp.http, .git, learn_*.cs notes as files.
+// So Migrations are NOT run automatically from the published folder — you apply them with `dotnet ef database update`
+// from the source project, a generated SQL script (dotnet ef migrations script), or db.Database.Migrate() in code.
+
+//? D. build output (bin/Debug/net9.0) vs publish output — differences
+//   bin/Debug/net9.0                          publish
+//   ----------------------------------------  -------------------------------------------
+//   Unoptimized code, full debug info         Release: optimized code (use -c Release)
+//   No web.config                             web.config generated
+//   Includes DESIGN-TIME / tooling DLLs       Includes whatever the runtime asset list says
+//   Not meant to be copied elsewhere          Meant to be copied to the server
+//
+// In THIS project bin/Debug/net9.0 has a lot of extra DLLs (Microsoft.CodeAnalysis*.dll, Microsoft.Build*.dll,
+// dotnet-aspnet-codegenerator-design.dll, Humanizer + ~40 language folders). They come from the package
+// Microsoft.VisualStudio.Web.CodeGeneration.Design, which is a scaffolding tool. In ProductApp.csproj the EF Design
+// and Tools packages are marked PrivateAssets="all" (kept out of the output), but the CodeGeneration.Design package is
+// not — so those tooling DLLs get copied. Marking it <PrivateAssets>all</PrivateAssets> too (or removing it after
+// you've finished scaffolding) keeps the deployed folder much smaller.
+
+//? E. Other publish styles (the file list changes)
+//   Framework-dependent (default)           small; the server must have the .NET runtime / Hosting Bundle installed
+//   dotnet publish -c Release -r win-x64 --self-contained true
+//                                           adds the whole runtime (hundreds of DLLs: coreclr.dll, hostfxr.dll,
+//                                           System.*.dll ...), ~70+ MB; the server needs NO .NET installed.
+//   -p:PublishSingleFile=true               packs your dll + dependencies into one .exe (plus appsettings/web.config)
+//   -p:PublishTrimmed=true                  self-contained only; removes unused framework code (risky with reflection/EF)
+//   -p:PublishReadyToRun=true               pre-compiles to native code for faster startup; bigger files
+
+//? F. The obj/ folder (not deployed)
+// Temporary working area for the build: project.assets.json (the resolved NuGet package graph, written by
+// `dotnet restore`), *.nuget.g.props/targets, generated AssemblyInfo.cs, GlobalUsings.g.cs (ImplicitUsings), and
+// intermediate copies of ProductApp.dll. Safe to delete — the next build recreates it. bin/ and obj/ are in .gitignore.
+
+
 
 # region .Net deployment
 
@@ -272,7 +407,7 @@
 
 // Application should load.
 
-// Understanding web.config
+//# Understanding web.config
 
 // When you publish an ASP.NET Core app, a web.config is usually generated:
 
@@ -1094,6 +1229,3 @@
 // IIS Manager → Sites → Add Website…, give it a name, a physical path, the OneFlowAPI pool, and a port such as 8081. 
 
 // The URL becomes http://localhost:8081/. Caveat: the API is then at the site root (/api/...), but the frontend adds oneflowapi/, so calls wouldn't match unless you also add UsePathBase("/oneflowapi") in the backend. That's why the application under Default Web Site is the right choice here.
-
-
-

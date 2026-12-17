@@ -241,6 +241,77 @@
 // They are used to create objects that can have state and behavior. 
 // Classes can be instantiated using the new keyword, and they support inheritance and polymorphism.
 
+//$ Class members:
+// Fields:	Variables declared directly inside a class to store data. Usually kept private.	
+// private int _count;
+
+// Properties:	Smart fields with get and set accessors to safely read or validate data.	
+// public string Name { get; set; }
+
+// Methods:	Functions that define actions or operations the class can perform.	
+// public void AddVisit() { ... }
+
+// Constructors:	Special methods matching the class name that run automatically to initialize a new object.	
+// public Car(string model) { ... }
+
+// Constants:	Immutable values known at compile time that cannot be changed.	
+// public const int MaxUsers = 100;
+
+// Events:	Notifications a class sends out when something happens.	
+// public event EventHandler Clicked;
+
+// Indexers:	Allow an object to be indexed just like an array using [ ].	
+// public string this[int i] => _items[i];
+
+// Nested Types:	Another class, struct, or enum declared inside the outer class.	
+// public enum Status { Active, Idle }
+
+
+//$ How Members Are Categorized
+
+// Instance vs. Static:
+// 	• Instance members belong to a specific object created with new. Each object gets its own copy of instance fields. You access them via the object variable (e.g., myCar.StartEngine()).
+// 	• Static members (marked with static) belong to the class itself and are shared across all objects. You access them via the class name (e.g., Math.Abs(-5)).
+
+// Access Modifiers: By default, all members inside a C# class are private (accessible only inside that same class). You use keywords like public, protected, or internal to expose them elsewhere.
+
+//$ Example of a Class in C#
+// public class BankAccount
+// {
+// // 1. Constant
+// public const string Currency = "USD";
+
+// // 2. Private Field (internal data)
+// private decimal _balance;
+
+// // 3. Public Property (controlled access to data)
+// public string Owner { get; set; }
+
+// // 4. Constructor (runs when 'new BankAccount()' is called)
+// public BankAccount(string owner, decimal initialDeposit)
+// {
+//   Owner = owner;
+//   _balance = initialDeposit;
+// }
+
+// // 5. Method (behavior/action)
+// public void Deposit(decimal amount)
+// {
+//   if (amount > 0)
+//   {
+//     _balance += amount;
+//   }
+// }
+// }
+
+// public class Program {
+//  public static void Main {
+//  BankAccount account = new BankAccount("Alice", 1000);
+// }
+
+//}
+
+
 //# Example of a Class and why do we need to instantiate it?
 // A class is a blueprint for creating objects. It defines the properties and behaviors that the objects created from the class will have.
 // For example, consider a class called "Car". The Car class might have properties like "Make", "Model", and "Year", and methods like "StartEngine()" and "StopEngine()".
@@ -251,7 +322,7 @@
 
 
 
-// Car class with a constructor:
+//$ Car class with a constructor:
 // public class Car
 // {
 //    public string Color;
@@ -275,7 +346,7 @@
 //   }
 // }
 
-// # difference between class with constructor and class without constructor
+// # Difference between class with constructor and class without constructor
 // In C#, every class has a constructor, even if you do not write one explicitly. The primary difference lies in whether you use the compiler-generated default constructor or define a custom constructor to control object initialization
 
 
@@ -330,7 +401,7 @@
 // It must be initialized at the time of declaration and cannot be modified later. It is implicitly static, 
 // meaning it belongs to the type rather than an instance of the type.
 
-// Example of Modifiers in C#:
+//# Example of Modifiers in C#:
 // public class ExampleClass
 // {
 //     public string PublicProperty { get; set; } // Can be accessed from anywhere
@@ -524,7 +595,7 @@
 //Note:  In C#, classes do not technically "inherit" from an interface; instead, they implement it. An interface acts as a strict contract containing method and property declarations without bodies. Any class signing this contract must provide the concrete code for those members
 
 
-// 1. Simple Single Interface ImplementationThis foundational example shows how unrelated classes (a Car and a Phone) can both fulfill a contract requiring battery status checks.
+// 1. Simple Single Interface Implementation : This foundational example shows how unrelated classes (a Car and a Phone) can both fulfill a contract requiring battery status checks.
 // using System;
 
 // // 1. Define the interface contract
@@ -570,7 +641,7 @@
 // }
 
 
-// 2. Multiple Interface ImplementationBecause C# does not support multiple inheritance with normal classes, interfaces are used to assign multiple independent behaviors to a single class.csharpusing System;
+// 2. Multiple Interface ImplementationBecause C# does not support multiple inheritance with normal classes, interfaces are used to assign multiple independent behaviors to a single class.csharp using System;
 
 // public interface IPrintable
 // {
@@ -583,6 +654,7 @@
 // }
 
 // // The class implements both contracts, separated by a comma
+
 // public class AllInOnePrinter : IPrintable, IScannable
 // {
 //     public void Print()
@@ -1335,14 +1407,14 @@
 // For example, you might define a record called "Person" that has properties like "FirstName", "LastName", and "Age". 
 // Once you create an instance of the Person record, its properties cannot be changed, ensuring that the data remains consistent and immutable throughout its lifecycle.
 
-// Example of a Record:
+//$ Example of a Record:
 // public record Person(string FirstName, string LastName, int Age);
 
 // Records provide built-in support for value-based equality, meaning that two record instances with the same property values are considered equal,
 // even if they are different instances in memory. This makes records particularly useful for scenarios where you want to compare data based on 
 //its content rather than its reference, such as when working with DTOs or any scenario where you want to ensure that the data is immutable and consistent. 
 
-// Records vs Classes:
+//$ Records vs Classes:
 // The main difference between records and classes is that records are designed to be immutable and provide value-based equality, 
 // while classes are mutable and provide reference-based equality.
 // Records are ideal for representing data that should not change after it is created, while classes are better suited for scenarios 
@@ -1377,7 +1449,34 @@
 // Enums are used to represent a fixed set of related values in a more readable and maintainable way. 
 // They can be used to define a variable that can only take one of a limited set of values, improving code clarity and reducing the likelihood of errors.  
 
-// Example of an Enum:
+//$ Example:
+// public enum OrderStatus
+// {
+//     Pending,    // 0
+//     Processing, // 1
+//     Shipped,    // 2
+//     Delivered   // 3
+// }
+
+// public class Order
+// {
+//     public OrderStatus Status { get; set; } = OrderStatus.Pending;
+
+//     public void PrintMessage()
+//     {
+//         switch (Status)
+//         {
+//             case OrderStatus.Pending:
+//                 Console.WriteLine("Waiting for payment.");
+//                 break;
+//             case OrderStatus.Shipped:
+//                 Console.WriteLine("Your order is on the way!");
+//                 break;
+//         }
+//     }
+// }
+
+//$ Example of an Enum:
 // public enum DayOfWeek
 // {
 //     Sunday = 1,
@@ -1395,7 +1494,7 @@
 // By using an enum, you can improve code readability and maintainability, as it provides a clear and concise way to represent a set of related values,
 // and it also helps to prevent invalid values from being assigned to variables that use the enum type.
 
-//? Enums with explicit values
+//$ Enums with explicit values
 // By default the first member is 0 and each following member is the previous value + 1. You can override
 // any member with an explicit value, and members after it that don't specify their own value just keep
 // auto-incrementing from wherever the last explicit value left off (not from 0, and not from their
@@ -1434,6 +1533,7 @@
 // }
 
 //? Delegates
+//Mark: Delegates
 // Delegates are a type that represents references to methods with a specific parameter list and return type.
 // They are used to pass methods as arguments to other methods, allowing for flexible and reusable code
 // Use case: Delegates are often used for event handling, callbacks, and implementing the observer pattern.
@@ -1467,6 +1567,7 @@
 // string greeting = (time < 18) ? "Good day." : "Good evening.";
 
 //? Null Coalescing operator
+// string name = person.Name ?? "Unknown"; // This will return "Unknown" if person.Name is null, instead of returning null.
 
 //? Nullable operator
 
@@ -1687,7 +1788,7 @@
 // public static class StringExtensions
 // {
 //     public static bool IsNullOrEmpty(this string str)
-//$ this keyword indicates that this method is an extension method for the string type
+//$ "this" keyword indicates that this method is an extension method for the string type
 //     {
 //         return string.IsNullOrEmpty(str);
 //     }

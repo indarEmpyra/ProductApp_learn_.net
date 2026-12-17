@@ -572,7 +572,7 @@
 
 
 
-//$ Questions to Go Deeper
+//? Questions to Go Deeper
 // 1. When concurrent requests come to the app, how do they all get treated at the same time and how does the db respond, especially 
 // when upsert request come on the exact time. How does the db decide which record will go first and which one next. 
 // Can't imagine a system with thousands request coming at the same timestamp.

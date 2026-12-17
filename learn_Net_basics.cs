@@ -1,6 +1,7 @@
 //? Layers in .Net Application
 
 //# Controller Layer (API Endpoints)
+//Mark: Controller
 // [ApiController]
 // [Route("tasks")]
 // public class TaskController : ControllerBase
@@ -109,8 +110,55 @@
 //   }
 // }
 
+//? files and folders structure in .NET application
+//
+// In a modern .NET (ASP.NET Core) project, files and folders are organized around startup configuration, request handling, static assets, and your application code.
 
-/****************************************************************************************************************************************** */
+//$ Core Root Files
+
+// • Program.cs: The entry point where you create the web app builder, register services in the dependency injection (DI) container, build the middleware pipeline, and start the app.
+// • *.csproj: The MSBuild project file that tracks your target .NET framework version, NuGet package references, and build settings.
+// • appsettings.json & appsettings.Development.json: JSON configuration files for app settings, connection strings, and logging—environment-specific files override the base appsettings.json.
+
+//$ Common Project Folders
+
+// • Properties/launchSettings.json: Local development launch profiles (URLs, ports, HTTPS settings, environment variables). Not used in production deployment.
+// • wwwroot/: The web root for public static files like css/, js/, images, and fonts.
+// • Controllers/ (MVC / Web API): Classes that handle incoming HTTP requests, call services or models, and return responses or views.
+// • Models/ (MVC): Classes representing domain/data shapes or view models passed to the UI.
+// • Views/ (MVC): Razor (.cshtml) templates, controller subfolders, _ViewStart.cshtml, _ViewImports.cshtml, and Shared/ layouts.
+// • bin/ & obj/: Generated build output folders (bin holds compiled binaries/DLLs; obj holds intermediate compilation files). Usually excluded from Git via .gitignore.
+
+//$ Larger App & Architecture Layouts
+
+// • Layer-based: Groups code by technical role (Controllers/, Services/, Repositories/, Models/, DTOs/). Good for small-to-medium apps, though a single feature can span several folders.
+// • Feature / Vertical Slice (Features/): Groups everything for one user action or feature together (e.g., Features/Orders/PlaceOrder/ with endpoint, command/handler, validator, and DTOs).
+// • Multi-project / Clean Architecture: Splits a .sln solution into separate projects such as *.Web (or *.Api), *.Application, *.Domain, *.Infrastructure, and *.Tests.
+
+
+//$ For published/deployed apps, the output directory shifts to compiled assemblies (*.dll), *.deps.json, *.runtimeconfig.json, static assets, and views/pages (if not precompiled).
+
+
+//? Files and folders of the .NET build folder
+
+// A .NET build mainly creates two folders—obj (for intermediate build files) and bin (for final compiled outputs)—organized under configuration and target framework subfolders like Debug/net10.0/ or Release/net10.0/.
+
+//$ Main Folders Created During a Build
+
+// • obj/ (Intermediate output): Holds temporary compilation artifacts, generated code (like AssemblyInfo files), NuGet asset caches, and incremental build state. You generally don't deploy this folder.
+// • bin/ (Final output): Holds the compiled binaries, runtime metadata, and copied content files ready to run.
+// • Configuration & TFM subfolders: Inside bin and obj, you'll typically see paths like Debug/net10.0/ or Release/net10.0/ (plus a Runtime Identifier folder if you build for a specific OS/architecture).
+
+//$ Key Files in the Build Output (bin/...)
+
+// • <ProjectName>.dll (and <ProjectName>.exe on Windows): Your compiled application or library assembly.
+// • <ProjectName>.pdb: Program database symbol file used for debugging and stack trace line numbers.
+// • <ProjectName>.deps.json: Lists dependencies and version details needed to resolve packages and libraries at runtime.
+// • <ProjectName>.runtimeconfig.json: Tells the .NET runtime which shared framework version and runtime options to use.
+// • Referenced DLLs & content files: Assemblies from referenced projects/packages and any project files set to copy to the output folder.
+// You can customize where these folders go using MSBuild properties like BaseOutputPath, BaseIntermediateOutputPath, or OutputPath in your .csproj or Directory.Build.props.
+
+
 
 //? How to implement CORS in .NET 6 or .NET 7?
 // Add builder.Services.AddCors() before builder.Build(). Inside this method, define your specific origin requirements.
