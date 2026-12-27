@@ -13,14 +13,14 @@
 //# A. The publish folder (what you copy to IIS / a server)
 
 // publish/
-//   ProductApp.dll                          <- YOUR compiled code
-//   ProductApp.exe                          <- Windows launcher (apphost) that starts ProductApp.dll
-//   ProductApp.pdb                          <- debug symbols
-//   ProductApp.deps.json                    <- dependency manifest
-//   ProductApp.runtimeconfig.json           <- which .NET runtime to use + runtime settings
+//   ProductApp.dll                          <- All your C# (controllers, services, models, DbContext, migrations) compiled into one assembly as IL.
+//   ProductApp.exe                          <- A small Windows launcher that starts the dll. IIS in-process hosting doesn't use it. (apphost) that starts ProductApp.dll
+//   ProductApp.pdb                          <- Debug symbols, which give stack traces file names and line numbers.
+//   ProductApp.deps.json                    <- dependency manifest, A list of every NuGet package and version, and which DLLs belong to each.
+//   ProductApp.runtimeconfig.json           <- which .NET runtime to use + runtime settings, The .NET runtime it needs (Microsoft.NETCore.App and Microsoft.AspNetCore.App 9.0) and runtime settings.
 //   ProductApp.staticwebassets.endpoints.json <- manifest for serving wwwroot files (.NET 9)
-//   web.config                              <- tells IIS how to start the app (auto-generated for web projects)
-//   appsettings.json                        <- config copied from the project
+//   web.config                              <- Tells IIS how to start the app. It's generated for web projects and only used on IIS. (auto-generated for web projects)
+//   appsettings.json                        <- Copied unchanged, including connection strings, so treat the folder as sensitive.
 //   appsettings.Development.json
 //   appsettings.Production.json
 //   wwwroot/                                <- static files (html/css/js/images), ONLY if the project has a wwwroot folder

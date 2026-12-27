@@ -1,22 +1,251 @@
+//? OOPS concepts
+//? Start of C# program
 //? NameSpace
 //? Classes - static, non-static, abstract, sealed, partial, nested, generic
 //? Methods - static, non-static, abstract, virtual, override, Injection of methods from different namespaces
 //? Access Modifiers
-//? Injection: Constructor Injection, Method Injection, Property Injection
-//? Interfaces
+//? Interfaces and Abstract classes
+//? Dependency Injection (DI) and Inversion of Control (IoC)-Constructor Injection, Method Injection, Property Injection
 //? Extension Methods
 //? Attributes: Create custom attributes, use predefined attributes, reflection to read attributes
-//? Design patterns - Singleton, Factory, Observer, Strategy, Decorator, Adapter, Facade, Proxy, Command, Template Method, Builder, Composite, State, Mediator, Flyweight
-
 //? How memory is allocated for static and non-static classes and methods
 //? How multi-threading works in C# and how to make static methods thread-safe
 //? Async await and Task Parallel Library (TPL) for asynchronous programming
+//? Design patterns - Singleton, Factory, Observer, Strategy, Decorator, Adapter, Facade, Proxy, Command, Template Method, Builder, Composite, State, Mediator, Flyweight
 
 
 
 
+//? OOPS concepts, their definition and how they are implemented in c#:
+//MARK: OOPS concepts
+// // 
+// Core Definitions
+
+// • Encapsulation: Bundling data (fields/properties) and methods into a single unit (a class) while restricting direct access to sensitive internal state using access modifiers (private, protected, public).
+// • Abstraction: Hiding complex internal implementation details and exposing only the essential features or contracts (typically using abstract classes or interfaces).
+// • Inheritance: Allowing a child (derived) class to acquire the properties and methods of a parent (base) class (:) to promote code reuse.
+// • Polymorphism: Allowing objects of different classes to be treated as objects of a common base type, while executing their own specific behavior (achieved via method overriding with virtual/override or method overloading).
+
+// // 
+// using System;
+// using System.Collections.Generic;
+
+// namespace OopAllInOne
+// {
+//     //# 1. ABSTRACTION: Defines a high-level contract without implementation details.
+//     public abstract class PaymentMethod
+//     {
+//         // 2. ENCAPSULATION: Private backing field protects sensitive data from direct external tampering.
+//         private decimal _balance;
+
+//         // Public property provides controlled read/write access with validation.
+//         public decimal Balance
+//         {
+//             get { return _balance; }
+//             protected set 
+//             {
+//                 if (value >= 0)
+//                     _balance = value;
+//             }
+//         }
+
+//         public string AccountHolder { get; }
+
+//         protected PaymentMethod(string accountHolder, decimal initialBalance)
+//         {
+//             AccountHolder = accountHolder;
+//             Balance = initialBalance;
+//         }
+
+//         // Abstract method forces derived classes to provide their own implementation.
+//         public abstract void ProcessPayment(decimal amount);
+
+//         // Virtual method provides a default behavior that child classes can optionally override.
+//         public virtual void PrintReceipt(decimal amount)
+//         {
+//             Console.WriteLine($"[Receipt] {AccountHolder} paid {amount:C}. Remaining balance: {Balance:C}");
+//         }
+//     }
+
+//     //# 3. INHERITANCE: CreditCard inherits properties and methods from PaymentMethod.
+//     public class CreditCard : PaymentMethod
+//     {
+//         public decimal CreditLimit { get; }
+
+//         public CreditCard(string accountHolder, decimal initialBalance, decimal creditLimit) 
+//             : base(accountHolder, initialBalance)
+//         {
+//             CreditLimit = creditLimit;
+//         }
+
+//         //# 4. POLYMORPHISM (Overriding): Specific implementation for CreditCard.
+//         public override void ProcessPayment(decimal amount)
+//         {
+//             if (amount <= Balance + CreditLimit)
+//             {
+//                 // Accessing protected setter from base class
+//                 Balance = Math.Max(0, Balance - amount);
+//                 Console.WriteLine($"Credit Card charge of {amount:C} approved for {AccountHolder}.");
+//                 PrintReceipt(amount);
+//             }
+//             else
+//             {
+//                 Console.WriteLine($"Credit Card declined for {AccountHolder}: Exceeds limit.");
+//             }
+//         }
+//     }
+
+//     //#3. INHERITANCE: UpiWallet also inherits from PaymentMethod.
+//     public class UpiWallet : PaymentMethod
+//     {
+//         public UpiWallet(string accountHolder, decimal initialBalance) 
+//             : base(accountHolder, initialBalance) { }
+
+//         // 4. POLYMORPHISM (Overriding): Different implementation for UpiWallet.
+//         public override void ProcessPayment(decimal amount)
+//         {
+//             if (amount <= Balance)
+//             {
+//                 Balance -= amount;
+//                 Console.WriteLine($"UPI transfer of {amount:C} successful for {AccountHolder}.");
+//                 PrintReceipt(amount);
+//             }
+//             else
+//             {
+//                 Console.WriteLine($"UPI transfer failed for {AccountHolder}: Insufficient funds.");
+//             }
+//         }
+
+//         //# 4. POLYMORPHISM (Overloading): Same method name, different parameters.
+//         public void ProcessPayment(decimal amount, string note)
+//         {
+//             Console.WriteLine($"Note: {note}");
+//             ProcessPayment(amount);
+//         }
+//     }
+
+//     class Program
+//     {
+//         static void Main()
+//         {
+//             // 4. POLYMORPHISM (Runtime): Storing different derived objects in a base-type list.
+//             List<PaymentMethod> payments = new List<PaymentMethod>
+//             {
+//                 new CreditCard("Aarav", initialBalance: 500m, creditLimit: 1000m),
+//                 new UpiWallet("Priya", initialBalance: 800m)
+//             };
+
+//             // The loop calls ProcessPayment without needing to know the exact subclass type.
+//             foreach (PaymentMethod method in payments)
+//             {
+//                 method.ProcessPayment(600m);
+//                 Console.WriteLine();
+//             }
+
+//             // Demonstrating method overloading on UpiWallet
+//             UpiWallet wallet = new UpiWallet("Rohan", 1000m);
+//             wallet.ProcessPayment(250m, "Dinner split");
+//         }
+//     }
+// }
 
 
+
+//? Start of C#
+//MARK: Start of C#
+// c# code to must have a public void Main method for it to compile. C# has a Main method (usually inside a Program class) that acts as the single entry point to start your application.
+// Unlike Java, where the class name must match the filename and hold a main method, C# looks for a static Main method (with a capital M) inside a class—traditionally named Program—located in Program.cs.
+
+
+// 1. The Traditional Entry Point
+
+// In standard C# setup, execution begins at the Main method, which is where your whole dependency injection setup is typically wired together and started.
+// csharp
+// class Program
+// {
+//     static void Main(string[] args)
+//     {
+//         // 1. Setup dependencies (Wiring everything together)
+//         IEmailSender emailSender = new SmtpEmailSender();
+//         OrderProcessor processor = new OrderProcessor(emailSender);
+
+//         // 2. Start execution
+//         processor.ProcessOrder();
+//     }
+// }
+// Use code with caution.
+
+// 2. Modern C# (Top-Level Statements)
+
+// In modern C# (C# 9 and later), Microsoft introduced top-level statements to reduce boilerplate code. You don't actually have to type class Program or static void Main anymore—you can just write your startup code directly at the top of Program.cs.
+// csharp
+// // Program.cs (No explicit class or Main method written)
+// IEmailSender emailSender = new SmtpEmailSender();
+// OrderProcessor processor = new OrderProcessor(emailSender);
+
+// processor.ProcessOrder();
+// Use code with caution.
+// Under the hood, the C# compiler automatically wraps this code into a hidden Program class and a Main method for you when it builds the app.
+
+// 3. How it Connects to Dependency Injection (Composition Root)
+
+// In real-world C# apps (like ASP.NET Core web apps), Program.cs acts as the Composition Root—the single place at the very start of the app where all interfaces are mapped to concrete classes before the app begins running.
+// csharp
+// // Modern ASP.NET Core Program.cs example
+// var builder = WebApplication.CreateBuilder(args);
+
+// // Register interfaces and their implementations
+// builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+// builder.Services.AddScoped<OrderProcessor>();
+
+// var app = builder.Build();
+// app.Run(); // Starts the application
+// Use code with caution.
+// • Class Name: Doesn't strictly have to be Program (you can configure any class in project settings), though Program is the universal standard.
+// • Method Name: Must be Main (if written explicitly) and must be static so the runtime can call it without creating an instance of Program first.
+
+
+//$ Yes, the file and class can be named anything you want, and you don't even have to configure anything if there is only one Main method in your project.
+//$ However, if you have multiple Main methods or want to specify one explicitly, you can point the compiler to your chosen class. If there is no Main method at all in an executable app, the code won't compile.
+
+
+//$ 1. Can the file and class be named something else?
+// Yes. Unlike Java, C# does not care what the .cs file or class is named. The compiler simply scans all .cs files in your project looking for a static void Main method (or a file using top-level statements).
+// For example, you can delete Program.cs, create a file called AppStarter.cs, and put your entry point inside a Bootstrap class:
+// csharp
+// // AppStarter.cs
+// namespace MyStoreApp
+// {
+//     class Bootstrap
+//     {
+//         static void Main(string[] args)
+//         {
+//             Console.WriteLine("Started from Bootstrap!");
+//         }
+//     }
+// }
+// Use code with caution.
+// As long as this is the only Main method in your project, C# will find it and run it automatically without any extra setup.
+
+//$ 2. How to choose a specific entry point (if you have multiple)
+// If you have two classes with Main methods (for example, Bootstrap.Main and TestRunner.Main), the compiler will throw an error (CS0017: Program has more than one entry point defined).
+// To tell C# which class to use, set the <StartupObject> property in your project's .csproj file:
+// xml
+// <Project Sdk="Microsoft.NET.Sdk">
+
+//   <PropertyGroup>
+//     <OutputType>Exe</OutputType>
+//     <TargetFramework>net8.0</TargetFramework>
+//     <!-- Specify Namespace.ClassName here -->
+//     <StartupObject>MyStoreApp.Bootstrap</StartupObject>
+//   </PropertyGroup>
+
+// </Project>
+
+//$ 3. What happens if there is no Main method?
+// What happens depends on the type of project you are building:
+// • Executable Apps (Console, Web, Desktop): If there is no Main method (and no top-level statements), the build fails immediately with compiler error CS5001: Program does not contain a static 'Main' method suitable for an entry point. Without an entry point, the operating system doesn't know where to begin executing instructions.
+// • Class Libraries (.dll files): If you are building reusable code meant to be imported by other projects (where <OutputType>Library</OutputType> is set in the .csproj), no Main method is needed. Libraries aren't meant to run on their own; they just provide classes and interfaces (like IEmailSender or OrderProcessor) to an executable project that does have a Main method.
 
 
 
@@ -153,7 +382,7 @@
 //# Code Comparison
 // Here is how the compiler sees your shortcuts based on your using directives:
 // If you only write using System;✅
-//   You can type Console instead of System.Console.❌ 
+//   You can type Console instead of System.Console.❌  
 //   You cannot type File. You must type the full path: System.IO.File.
 // If you write both using System; and using System.IO;✅ 
 // You can type Console.✅ 
@@ -162,6 +391,8 @@
 //# Why does C# work this way?
 // Performance: It keeps the compiler efficient by only searching the specific locations you ask it to search.
 // Naming Conflicts: It prevents name clashes. If System automatically imported every sub-namespace, a class named File in one subfolder might conflict with a class named File in another subfolder.
+
+// the best practice is to always have the path of the namespace till the class you want to use. this gives you picture of where the class is located in the project structure. if you import a parent namespace, it doesn't bring along it's sub-namespace. you have to import them separately.
 
 
 //# Both System.Collections and System.Collections.Generic are namespaces.You are completely right about the nested structure. Here is how it breaks down:
@@ -187,6 +418,7 @@
 
 //# Classes and Interfaces
 // In the specific snippet you provided, System.Collections and System.Collections.Generic are namespaces, so they contain types rather than being classes themselves.Here are the prominent classes and interfaces that live inside them:
+
 // Inside System.Collections.Generic
 // List<T>: A dynamic array class that automatically resizes.
 // Dictionary<TKey, TValue>: A class representing a collection of key-value pairs.
@@ -198,6 +430,8 @@
 // ArrayList: An older, non-generic class that stores dynamically resizing arrays of objects.
 // Hashtable: An older, non-generic class that stores key-value pairs of objects.
 // IEnumerable: Note: This is an interface, not a class. It defines the structure for forward-only iteration over a non - generic collection.
+
+//$ This means tht we can't List<T> from System.Collections namespace because List<T> is not present in System.Collections namespace. It is present in System.Collections.Generic namespace. So we have to import System.Collections.Generic namespace to use List<T> class.
 
 //# Essential Namespaces Under System:
 
@@ -211,7 +445,10 @@
 // System.Diagnostics: Provides classes to interact with system processes, event logs, performance counters, and debugging tools
 
 
-//# Works perfectly without 'using System;'
+//# Works perfectly without 'using System'; 
+
+// because "System" is the root namespace of the .NET Framework and is automatically included in every C# project. The compiler knows to look there for fundamental types like string, int, and Console. However, if you want to use classes from sub-namespaces like System.IO or System.Collections.Generic, you must explicitly import those namespaces with a using directive at the top of your file.
+
 // string text = "Hello World"; 
 // string upper = text.ToUpper(); 
 
@@ -251,7 +488,7 @@
 // Methods:	Functions that define actions or operations the class can perform.	
 // public void AddVisit() { ... }
 
-// Constructors:	Special methods matching the class name that run automatically to initialize a new object.	
+// Constructors:	Special methods matching the class name that run automatically to initialize a new object. We can have different constructors with different parameters(overloading). If we don't have a constructor, c# adds a default constructor for us but with no parameters. Constructor can't be made private. If we want to make a class non-instantiable, we can make it static or abstract.
 // public Car(string model) { ... }
 
 // Constants:	Immutable values known at compile time that cannot be changed.	
@@ -388,6 +625,110 @@
 //$ Can we instantiate a class which constructor is expecting parameters without passing any parameters?
 // No, you cannot instantiate a class that has a constructor expecting parameters without providing those parameters. If you try to do so, the C# compiler will throw an error because it cannot find a matching constructor that takes no arguments.
 
+//$ Without an explicit Constructor but with parameters:
+// public class Product(string name, decimal price = 9.99m)
+// {
+//     public string Name { get; set; } = name;
+//     public decimal Price { get; set; } = price;
+// }
+
+// // Usage:
+// var item1 = new Product("Book");         // Price defaults to 9.99m
+// var item2 = new Product("Laptop", 999m); // Price set to 999m
+
+
+//$ Multiple constructors but with different parameters: (Constructor overloading):
+// Each constructor must have the same name as the class, but a unique parameter list (different number of parameters, different data types, or a different order of types):
+// csharp
+// public class Employee
+// {
+//     public string Name { get; set; }
+//     public int Age { get; set; }
+//     public string Department { get; set; }
+
+//     // 1. Parameterless constructor (sets default values)
+//     public Employee()
+//     {
+//         Name = "Unknown";
+//         Age = 18;
+//         Department = "General";
+//     }
+
+//     // 2. Constructor with 1 parameter
+//     public Employee(string name)
+//     {
+//         Name = name;
+//         Age = 18;
+//         Department = "General";
+//     }
+
+//     // 3. Constructor with 3 parameters
+//     public Employee(string name, int age, string department)
+//     {
+//         Name = name;
+//         Age = age;
+//         Department = department;
+//     }
+
+// But, each constructor must handle all three properties. 
+// }
+
+//# how does class work? when someone calls a method which changes teh value of a property, does it stay changed forever? or it is for just that cycle.
+// Yes, the value stays changed for the entire lifetime of that specific object, until you overwrite it again or the program ends (and the object is cleared from memory). It does not reset after the method finishes running.
+
+
+//$ Here is how a class and its objects work under the hood in C#:
+
+// 1. Blueprint vs. Real Object in Memory
+
+// • The Class (Employee) is just a blueprint. It defines what properties (Name, Age) and methods (UpdateDetails) exist, but it doesn't hold data itself.
+// • The Object (new Employee()) is a real instance built from that blueprint. When you use new, C# reserves a dedicated block of RAM (called the Heap) to store that specific object's data.
+
+// 2. What Happens When You Call a Method?
+
+// When you create an object and call a method on it, that method directly modifies the data stored inside that object's memory block:
+// csharp
+// // 1. Allocates memory for emp1. Name is "Unknown".
+// Employee emp1 = new Employee(); 
+
+// // 2. Method runs, overwrites Name in emp1's memory to "Karthik", and finishes.
+// emp1.UpdateDetails("Karthik", 32, "Finance"); 
+
+// // 3. Later in your code, the change is still there:
+// Console.WriteLine(emp1.Name); // Outputs: Karthik
+// Use code with caution.
+
+// 3. Each Object Has Its Own Separate Memory
+
+// Changing a property on one object does not affect any other object created from the same class, nor does it change the class blueprint for future objects:
+// csharp
+// Employee emp1 = new Employee();
+// Employee emp2 = new Employee();
+
+// emp1.UpdateDetails("Karthik", 32, "Finance");
+
+// Console.WriteLine(emp1.Name); // Outputs: Karthik
+// Console.WriteLine(emp2.Name); // Outputs: Unknown (untouched)
+// Use code with caution.
+
+//$ When Does the Value Reset or Disappear?
+
+// The changed value only goes away when:
+// 1. You change it again (e.g., emp1.Name = "Rohan";).
+// 2. You create a brand-new object (e.g., emp1 = new Employee(); creates a fresh object in memory and drops the old one).
+// 3. The object goes out of scope / program closes: Once no variable is pointing to emp1 anymore (for example, when a web request finishes or the app closes), C#'s Garbage Collector wipes that memory clean.
+
+//$ So, when an object is created using a class whcih had fields, properties, methods and such memebers, the object is to have those memebers too and basically object to store values in those memebers.
+//Yes, you have nailed it. An object is essentially a container created from the class blueprint that holds its own personal set of values for those fields and properties, and lets you run those methods on its own data.
+
+// To make the mental model 100% accurate under the hood, here is how C# splits those members up when an object is created:
+
+// Fields & Properties	Store the object's data / state (e.g., "Karthik", 32)	Yes — every object gets its own separate memory space for values.
+// Methods	Define actions / behavior (e.g., UpdateDetails())	No — stored once for the class, and operates on whichever object called it.
+
+
+
+
 //# Modifiers:
 // private --> Only within the same class or struct.
 // private protected --> Same class, or derived classes only inside the same assembly.
@@ -456,7 +797,8 @@
 //     }
 // }
 
-//# A non-static class can still contain static methods. If the method is marked as static, it belongs to the class itself. You do not need to create an object; you can call it 
+//# A non-static class can still contain static methods. If the method is marked as static, it belongs to the class itself. You do not need to create an object; you can call it like this:
+// ClassName.MethodName();
 
 //# A static class's methods automatically belong to the class itself. You cannot create an instance of a static class, so you must call its methods directly using the class name.
 
@@ -497,7 +839,7 @@
 //# How are we able to call IsNullOrEmpty() method without instantiation of string class?
 // You can call string.IsNullOrEmpty() without instantiating a string object because it is a static method.
 
-// How It Works
+//$ How It Works
 // Static Keyword: In C#, the IsNullOrEmpty method is defined with the static keyword inside the String class.Class-Level Belonging: Static methods belong to the class itself, not to any specific instance of the class.No Instance Needed: You call static methods by using the class name directly (e.g., string.IsNullOrEmpty(...)) instead of a variable name.
 //Code Example
 // csharp
@@ -507,8 +849,14 @@
 // Instead, you call it directly on the class:
 // bool isEmpty = string.IsNullOrEmpty(""); 
 
+//$ Why is "string" not written as "String" when calling "IsNullOrEmpty"?
+// In c#, string is an alias for the System,String.Class, so both string.IsNullOrEmpty() and String.IsNullOrEmpty() are valid. The lowercase "string" is a C# keyword that maps to the .NET String class, while "String" refers to the actual class name in the System namespace. Both work the same way, but using "string" is more idiomatic in C# code.
 
-// We make a class static primarily to create a blueprint that cannot be instantiated or inherited, acting strictly as a stateless container for shared data and utility behaviors.
+//$ Does this logic apply to other date types like int, bool or etc ?
+// Yes, the same logic applies to other primitive types in C#. For example, int is an alias for System.Int32, bool is an alias for System.Boolean, and so on. You can use either the lowercase keyword (int, bool) or the corresponding .NET class name (Int32, Boolean) interchangeably. However, using the lowercase keywords is more common and idiomatic in C# code.
+
+
+//# We make a class static primarily to create a blueprint that cannot be instantiated or inherited, acting strictly as a stateless container for shared data and utility behaviors.
 // By declaring a class as static, you signal to the compiler and other developers that the class contains only global, reusable functionality that operates independently of any object state.
 
 //# What does stateless container mean? what does stateless mean in this context?
@@ -588,13 +936,85 @@
 // Interfaces are contracts that define a set of methods and properties that a class must implement.
 // Use case: Interfaces are used to achieve abstraction and multiple inheritance in C#. They allow you to define a contract that classes can implement, 
 // ensuring that they provide specific functionality.
+
+// Classes themselves are a blueprint for creating objects, while interfaces are a way to define a set of behaviors that classes can promise to implement.
+
 // For example, you might have an interface called "IVehicle" that defines methods like "Start()" and "Stop()". 
 // Any class that implements the IVehicle interface must provide an implementation for these methods, allowing you to work with 
 // different types of vehicles (e.g., Car, Bike) through a common interface.  
 
 //Note:  In C#, classes do not technically "inherit" from an interface; instead, they implement it. An interface acts as a strict contract containing method and property declarations without bodies. Any class signing this contract must provide the concrete code for those members
 
+//$ Interfaces can be seen as a set of guidelines or rules that a class agrees to follow. When a class implements an interface, it is promising to provide specific functionality defined by that interface. This allows for polymorphism, where different classes can be treated uniformly based on the shared interface they implement.
 
+// Interfaces are particularly useful in scenarios where you want to define a common set of behaviors for unrelated classes. For example, you might have an interface called "IDrawable" that defines a method "Draw()". Both a "Circle" class and a "Rectangle" class can implement this interface, allowing you to treat them uniformly when drawing shapes, even though they are unrelated in terms of their class hierarchy.
+
+//$ Why do classes need to implement interfaces, when Classes on their own can work without interfaces?
+// Classes can indeed function without interfaces, but interfaces provide a way to enforce a contract that multiple classes can adhere to. This is particularly useful for achieving polymorphism, where different classes can be treated uniformly based on the shared interface they implement. Interfaces allow for more flexible and maintainable code, as they enable you to define common behaviors without dictating how those behaviors should be implemented. This promotes loose coupling and makes it easier to swap out implementations or extend functionality in the future.
+
+//$ How is this used in .Net framework?
+//
+// Core Ways Interfaces Are Used in .NET
+// • Loose Coupling & Dependency Injection (DI). Instead of tying a class directly to a specific implementation, you pass an interface into its constructor. This lets you swap out implementations (e.g., switching from a SQL database to a NoSQL database or a mock object for unit testing) without rewriting the class that uses it.
+// • Achieving Multiple Inheritance of Behavior. C# classes can only inherit from one base class, but they can implement multiple interfaces separated by commas (e.g., class Document : IPrintable, ISaveable).
+// • Polymorphism Across Unrelated Types. Different classes that don't share a parent class can still be grouped and treated identically if they implement the same interface. For example, a List<IDisposable> can hold both a file stream and a database connection, allowing you to call .Dispose() on all of them in a single loop.
+// • Built-in .NET Framework Capabilities. .NET relies heavily on standard interfaces to power core language features:
+// 	• IEnumerable<T>: Allows an object to be iterated over in a foreach loop and queried with LINQ.
+// 	• IDisposable: Enables deterministic cleanup of unmanaged resources using the using statement.
+// 	• IComparable<T>: Defines how objects are sorted in collections.
+// 	• IConfiguration / ILogger: Standardizes application settings and logging across .NET libraries.
+
+
+// 1. Define the contract (conventionally starts with 'I')
+// public interface INotifier
+// {
+//     void Send(string message);
+// }
+
+// // 2. Implement the contract in different classes
+// public class EmailNotifier : INotifier
+// {
+//     public void Send(string message) => Console.WriteLine($"Email: {message}");
+// }
+
+// public class SmsNotifier : INotifier
+// {
+//     public void Send(string message) => Console.WriteLine($"SMS: {message}");
+// }
+
+// // 3. Depend on the interface, not the concrete class
+// public class AlertService
+// {
+//     private readonly INotifier _notifier;
+
+//     public AlertService(INotifier notifier)
+
+// You can assign a class object to an interface variable because an "is-a" relationship is created the moment the class implements the interface.
+// When you write public class EmailNotifier : INotifier, you are telling the C# compiler: "Every EmailNotifier is a valid INotifier." Because of that guarantee, C# treats the assignment as completely safe and does it automatically.
+
+//     {
+//         _notifier = notifier;
+//     }
+
+//     public void TriggerAlert() => _notifier.Send("System threshold reached!");
+// }
+
+//$ Line-by-Line Breakdown
+
+// 1. private readonly INotifier _notifier;
+// 	• What it does: Declares a private field to store the notification tool inside the class.
+// 	• Why INotifier? Because its type is the interface (INotifier) rather than a specific class (EmailNotifier), this variable can hold any object that implements INotifier.
+// 	• Why readonly? It ensures the _notifier reference can only be set once (when the AlertService is created) and cannot be accidentally overwritten later.
+// 2. public AlertService(INotifier notifier)
+// 	• What it does: This is the constructor. When you create a new AlertService, you are forced to hand it an INotifier object.
+// 	• _notifier = notifier; saves that passed-in object into the private field so the rest of the class can use it later.
+// 3. public void TriggerAlert() => _notifier.Send("System threshold reached!");
+// 	• What it does: This is a shorthand (expression-bodied) method. When TriggerAlert() is called, it calls .Send(...) on whatever object is currently stored in _notifier.
+// 	• Polymorphism in action: AlertService doesn't know if _notifier is sending an email, an SMS, or a Slack message. It just trusts the INotifier contract that a .Send() method exists.
+
+
+
+//# Interface examples:
 // 1. Simple Single Interface Implementation : This foundational example shows how unrelated classes (a Car and a Phone) can both fulfill a contract requiring battery status checks.
 // using System;
 
@@ -641,7 +1061,7 @@
 // }
 
 
-// 2. Multiple Interface ImplementationBecause C# does not support multiple inheritance with normal classes, interfaces are used to assign multiple independent behaviors to a single class.csharp using System;
+// 2. Multiple Interface Implementation: Because C# does not support multiple inheritance with normal classes, interfaces are used to assign multiple independent behaviors to a single class.csharp using System;
 
 // public interface IPrintable
 // {
@@ -696,7 +1116,7 @@
 //     }
 // }
 
-// // How to call explicit interfaces in your code:
+//# // How to call explicit interfaces in your code:
 // class Program
 // {
 //     static void Main()
@@ -706,6 +1126,12 @@
 //         // Direct call fails because the methods are bound explicitly to the interfaces.
 //         // You must cast the object to the specific interface type first:
 //         ILeftTurn leftSide = (ILeftTurn)car;
+
+//       Why was the cast necessary? Because the Signal() methods are explicitly implemented, they are not accessible through the AutonomousVehicle type directly. By casting to ILeftTurn, you tell the compiler which version of Signal() you want to invoke.
+
+// This wouldn't have been the case if these interfaces had different method names or if the class had provided a public implementation of Signal() that internally called the interface methods. In that case, you could call car.Signal() directly without casting.
+
+
 //         leftSide.Signal(); // Outputs: Blinking left amber light.
 
 //         IRightTurn rightSide = (IRightTurn)car;
@@ -713,9 +1139,39 @@
 //     }
 // }
 
+//$ Why the Direct Call Fails
+
+// Suppose both ILeftTurn and IRightTurn define a void Signal() method, and AutonomousVehicle implements them explicitly:
+// csharp
+// public class AutonomousVehicle : ILeftTurn, IRightTurn
+// {
+//     // Notice there is NO 'public' keyword here
+//     void ILeftTurn.Signal() => Console.WriteLine("Blinking left amber light.");
+//     void IRightTurn.Signal() => Console.WriteLine("Blinking right amber light.");
+// }
+// Use code with caution.
+// Because there is no single public void Signal() on AutonomousVehicle, calling car.Signal() causes a compiler error—C# doesn't know which Signal() you mean, and explicit methods are hidden from the class's public API.
+
+// 2. How Casting Solves It
+
+// To access those hidden methods, you have to view the car object through the "lens" of a specific interface:
+// • ILeftTurn leftSide = (ILeftTurn)car; — You aren't creating a new object; you are creating a reference variable (leftSide) of type ILeftTurn that points to the exact same car object in memory.
+// • leftSide.Signal(); — Now that the compiler knows you are treating the object strictly as an ILeftTurn, it routes the call to ILeftTurn.Signal().
+// • The same happens when you cast to IRightTurn—it routes the call to IRightTurn.Signal().
+
+// 3. Cleaner Ways to Write It
+
+// You don't always need to declare separate variables if you're only calling the method once. You can cast inline:
+// csharp
+// ((ILeftTurn)car).Signal();
+// ((IRightTurn)car).Signal();
+
+
 //# Examples of class inheriting any predefined interface in c#
 
-// Yes, a class in C# can inherit a predefined interface by using a colon after the class name, followed by the interface name. The class must then provide code for every method and property listed inside that interface.Common Predefined Interfaces
+// Yes, a class in C# can inherit a predefined interface by using a colon after the class name, followed by the interface name. The class must then provide code for every method and property listed inside that interface.
+
+// Common Predefined Interfaces:
 // IComparable - Compares two objects to sort them properly.
 // IDisposable - Cleans up system resources or files when done.
 // IEnumerable - Allows a collection of items to be looped through with a foreach statement.
@@ -809,7 +1265,7 @@
 //# What does implementation mean?
 // Implementation refers to the actual code that defines how a method or property behaves when it is called. In the context of interfaces, implementation means providing the specific details of how each method defined in the interface should be executed.
 
-//#Will the derived class have to implement all methods of the interface?
+//# Will the derived class have to implement all methods of the interface?
 // Yes — implementing an interface means implementing every member it declares. A class can't compile if it's missing even one.
 
 // public interface ITaskService
@@ -831,6 +1287,153 @@
 
 //# Abstract classes are exempt. An abstract class can implement some members and leave the rest abstract, deferring full implementation to whatever concrete class derives from it.
 
+//# An abstract class in C# is a restricted base class declared with the abstract keyword that cannot be instantiated directly. Instead, it serves as a shared blueprint for derived classes, allowing you to combine fully implemented common code with incomplete methods or properties that child classes are forced to define.
+
+// Key Characteristics
+
+// • No direct instantiation. You cannot create an object from an abstract class using the new keyword; attempting to do so causes a compile-time error.
+// • Mixed members. It can contain both abstract members (methods, properties, indexers, or events with no body) and concrete members (regular methods, fields, properties, and constructors with full implementations).
+// • Mandatory overriding. Any non-abstract class that inherits from an abstract class must implement all of its abstract members using the override keyword.
+// • Single inheritance. A C# class can inherit from only one abstract class at a time.
+// • Cannot be sealed. An abstract class cannot be marked as sealed, because sealed prevents inheritance while abstract requires it.
+
+// Code Example
+
+// In this example, Animal defines shared behavior (Sleep) alongside a required behavior (MakeSound) that each specific animal must implement differently:
+// csharp
+// using System;
+
+// // Abstract base class
+// public abstract class Animal
+// {
+//     // Abstract method: no body, must be overridden by derived classes
+//     public abstract void MakeSound();
+
+//     // Regular method: shared implementation inherited by all derived classes
+//     public void Sleep()
+//     {
+//         Console.WriteLine("Zzz...");
+//     }
+// }
+
+// // Derived class
+// public class Dog : Animal
+// {
+//     public override void MakeSound()
+//     {
+//         Console.WriteLine("Bark!");
+//     }
+// }
+
+// class Program
+// {
+//     static void Main()
+//     {
+//         // Animal myAnimal = new Animal(); // Compile-time error!
+
+//         Animal myDog = new Dog(); // Valid
+//            or
+//         Dog myDog = new Dog(); // Also valid
+//         myDog.MakeSound(); // Outputs: Bark!
+//         myDog.Sleep();     // Outputs: Zzz...
+//     }
+// }
+// Use code with caution.
+
+//# Abstract Class vs. Interface
+
+// While both achieve abstraction in C#, they serve slightly different design needs. For further reading on official syntax rules, see the Microsoft Learn C# documentation.
+
+// Feature	                         Abstract Class	                                     Interface
+// Method Implementations	: Can have both abstract and concrete methods	    || Primarily declares signatures (though C# 8+ allows default implementations)
+
+// Fields & Constructors :	Can contain fields, state, and constructors	   || Cannot contain instance fields or constructors
+// Inheritance:	A class can inherit from only one base class	 || A class can implement multiple interfaces
+// Best Used For	Closely related classes sharing common code ("is-a" relationship)	|| Unrelated classes sharing a capability ("can-do" contract)
+
+
+//# Part 1: Abstract Classes vs. Interfaces (and Default Methods)
+
+// • Your Insight: Abstract classes let derived classes inherit shared implementations of some methods while forcing them to implement the remaining abstract methods themselves—avoiding code duplication.
+// • Your Question: Since C# 8+ interfaces can also have method bodies, why not implement the whole method there? Will the class still have to implement it?
+// • Clarification:
+// 	• No, the implementing class does not have to override a default interface method—it inherits it automatically (though calling that default method requires referencing the object through the interface type).
+// 	• Why Abstract Classes are still essential: Interfaces cannot hold instance fields (state), constructors, or protected members. Abstract classes are still required whenever shared methods need to store, modify, or initialize data across related classes.
+
+// Code Example: Default Interface Method
+
+// csharp
+// public interface ILogger
+// {
+//     // Has a body: implementing classes do NOT have to write this
+//     void Log(string message) => Console.WriteLine($"Default: {message}");
+
+//     // No body: implementing classes MUST write this
+//     void Save();
+// }
+
+// public class FileLogger : ILogger
+// {
+//     public void Save() => Console.WriteLine("Saved to file.");
+// }
+
+// // Usage:
+// ILogger logger = new FileLogger();
+// logger.Log("Hello"); // Uses the interface's default implementation
+// Use code with caution.
+
+// Part 2: Constructor Initialization vs. Constructor Injection
+
+// • Your Question: When we create an object, pass arguments to its constructor, and assign them internally—is that always called Constructor Injection?
+// • Clarification: Mechanically, the C# syntax is identical, but developers distinguish them by what is passed:
+// 	• Constructor Initialization: Passing raw data/state that defines what the object is (e.g., string name).
+// 	• Constructor Injection: Passing services/dependencies (tools that perform actions, like IEmailSender) from the outside instead of hardcoding new GmailSender() inside the class.
+
+// Code Example: Constructor Injection
+
+// csharp
+// public class OrderProcessor
+// {
+//     private readonly IEmailSender _emailSender;
+
+//     // Constructor Injection: passing a service from the outside
+//     public OrderProcessor(IEmailSender emailSender)
+//     {
+//         _emailSender = emailSender;
+//     }
+// }
+// Use code with caution.
+
+// Part 3: Typing Fields to an Interface vs. a Concrete Class
+
+// • Your Questions:
+// 	1. Is _emailSender typed as IEmailSender while holding an EmailSender object at runtime? -> Yes (Polymorphism). The interface acts like a uniform/plug shape, while the concrete class is the actual worker/device underneath.
+// 	2. If we typed _emailSender to EmailSender instead, would we get access to all methods of that class? -> Yes, you gain access to extra class-specific methods, but you lose flexibility.
+// 	3. Can multiple classes implement one interface and be swapped into that interface-typed field? -> Yes, just like different USB devices plugging into the same USB port.
+
+// Code Example: Why Interface Typing Gives Flexibility
+
+// csharp
+// // 1. Typing to the CONCRETE CLASS (Rigid - Locked in)
+// public class RigidOrderProcessor
+// {
+//     private readonly EmailSender _emailSender;
+//     public RigidOrderProcessor(EmailSender emailSender) => _emailSender = emailSender;
+// }
+// // new RigidOrderProcessor(new EmailSender());     -> Works
+// // new RigidOrderProcessor(new FakeEmailSender()); -> COMPILER ERROR!
+
+// // 2. Typing to the INTERFACE (Flexible - Swappable)
+// public class FlexibleOrderProcessor
+// {
+//     private readonly IEmailSender _emailSender;
+//     public FlexibleOrderProcessor(IEmailSender emailSender) => _emailSender = emailSender;
+// }
+// // new FlexibleOrderProcessor(new EmailSender());     -> Works!
+// // new FlexibleOrderProcessor(new SendGridSender());  -> Works!
+// // new FlexibleOrderProcessor(new FakeEmailSender()); -> Works (great for testing)!
+
+
 //# what does partial keyword mean in c#?
 // In C#, the partial keyword allows you to split the definition of a class, struct, interface, or method across multiple physical files. When your application is compiled, the C# compiler gathers all these scattered pieces and merges them into a single, cohesive type.💡 
 
@@ -845,7 +1448,9 @@
 
 // File 1: Employee_Authentication.cs
 
-// csharpnamespace Company.Project
+// csharp
+
+// namespace Company.Project
 
 // {
 //     public partial class Employee
@@ -860,7 +1465,9 @@
 // }
 
 // File 2: Employee_Payroll.cs
-// csharpnamespace Company.Project
+// csharp
+
+// namespace Company.Project
 // {
 //     public partial class Employee
 //     {
@@ -874,6 +1481,10 @@
 // }
 
 // The Compiled Result:The compiler treats this as a single Employee class containing Username, Salary, Login(), and ProcessPayment().
+
+//$ What if there are duplicated fields or methods? 
+// The compiler will throw an error as it can not determine which one to use.
+
 
 //# ⚠️ Strict Rules for Partial Types
 // For the compiler to successfully merge your partial items, they must follow these strict requirements:Same Namespace & Assembly: Every partial part must share the exact same namespace and reside within the same compiled module or project assembly.Matching Modifiers: Access levels (such as public, private, or internal) must match exactly across all parts.Inheritance Merging: If one part inherits an interface, the entire combined class implements it. If one part declares a base class, all parts inherit that base class.Abstract/Sealed Cascade: If you mark a single part as abstract or sealed, the final merged class becomes abstract or sealed automatically.
@@ -912,14 +1523,18 @@
 
 // So for a plain, non-abstract class with a plain interface (no default bodies), the rule is strict: implement all of it, or it won't compile.
 
+// But, an abstract class can implement some of the interface and leave the rest for derived classes to implement. And default interface methods allow you to provide a body in the interface itself, so implementers don't have to write it unless they want to change it.
+
+//$  This is how it goes:
+// A normal class must implement all the methods of the interface.
+// An abstract class can implement some of the methods of the interfce and leave the rest of derived classes to implement.
+// A normal class deriving from an abstract class must implement all the methods of the interface that were not implemented in the abstract class as ultimately the object created off the normal class has access to class's methods and the abstract class's methods too. As whole the class has implemented all the methods of the interface.
+
+// So, the main reason we need abstract classes are that abstract methods can create some methods of the interface which derived classes can share and they can implement rest of the methods themselves. If not abstract classes, the class would have had to implement all the methods of the interfaces.
 
 //# Another example:
 
 // public IEnumerable<string> Get()
-
-// returning INumerable<string> means that the method can return any collection of strings that implements the IEnumerable<string> interface.
-// This allows for flexibility in the type of collection that can be returned, as it could be a List<string>, an array of strings, a HashSet<string>, 
-// or any other collection type that implements IEnumerable<string>. 
 // {
 //     return new[] { "Hot", "Cold", "Rainy" };
 //     return new List<string> { "Hot", "Cold", "Rainy" };
@@ -935,6 +1550,11 @@
 //         { "Weather3", "Rainy" }
 //     };
 // }
+
+
+// returning INumerable<string> means that the method can return any collection of strings that implements the IEnumerable<string> interface.
+// This allows for flexibility in the type of collection that can be returned, as it could be a List<string>, an array of strings, a HashSet<string>, 
+// or any other collection type that implements IEnumerable<string>. 
 
 // Break this into parts.
 
@@ -1219,7 +1839,49 @@
 //MARK: Dependency Injection (DI) and Inversion of Control (IoC)
 // Dependency Injection (DI) is a design pattern that allows a class to receive its dependencies from an external source rather than creating them internally. This promotes loose coupling and makes the code more testable and maintainable. Inversion of Control (IoC) is a broader principle where the control of object creation and dependency management is inverted from the class itself to an external entity, often a DI container.
 
-// Types of Dependency Injection:
+//$ Explain this in simple words:
+// In simple terms, Dependency Injection is like giving a class the tools it needs instead of making it go out and find them itself. Imagine you have a car that needs an engine to run. Instead of the car building its own engine, you give it an engine when you create the car. This way, if you want to change the engine later (maybe to a more powerful one), you can do so easily without changing the car's code. Inversion of Control is the idea that instead of the car deciding how to get its engine, something else (like a factory or a DI container) decides and provides it. This makes your code cleaner, easier to test, and more flexible.
+
+// Inversion of Control (IoC) is the overarching design principle where a class gives up control over creating and managing its own dependencies, and Dependency Injection (DI) is the specific technique used to pass those dependencies in from the outside.
+// Think of IoC as the idea ("Don't make your own tools; let someone else hand them to you") and DI as the way you actually do it in code (passing IEmailSender into the constructor).
+
+// How Control Gets "Inverted"
+
+
+// 1. Normal Control (Without IoC)
+
+// Normally, your OrderProcessor class is in full control. It decides which email sender to use and creates it directly using new:
+// csharp
+// public class OrderProcessor
+// {
+//     private readonly GmailSender _emailSender;
+
+//     public OrderProcessor()
+//     {
+//         // OrderProcessor is IN CONTROL of creating its dependency
+//         _emailSender = new GmailSender(); 
+//     }
+// }
+// Use code with caution.
+// Here, OrderProcessor controls the lifecycle and choice of GmailSender.
+
+// 2. Inverted Control (With IoC via Dependency Injection)
+
+// With IoC, you flip that responsibility upside down. OrderProcessor no longer creates anything—it just asks for an IEmailSender and lets an outside caller (or an IoC Container like ASP.NET Core's DI system) decide which class to create and hand over:
+// csharp
+// public class OrderProcessor
+// {
+//     private readonly IEmailSender _emailSender;
+
+//     // Control is INVERTED: the outside world decides what gets passed in
+//     public OrderProcessor(IEmailSender emailSender)
+//     {
+//         _emailSender = emailSender;
+//     }
+// }
+
+
+//# Types of Dependency Injection:
 // Constructor Injection: Dependencies are provided through a class constructor.
 // Property Injection: Dependencies are set through public properties after object creation.
 // Method Injection: Dependencies are passed as parameters to methods when needed.
@@ -1227,6 +1889,47 @@
 
 //# Constructor injection:
 // Dependencies are passed directly into the class constructor when the object is created. This is the industry-standard default approach and the primary method supported out of the box by the .NET built-in service container
+
+// in C# developers distinguish between passing data (regular constructor initialization) and passing dependencies/services (Constructor Injection).
+// Both use the exact same C# syntax—passing arguments into a constructor and assigning them to private fields—but the intent and type of what you pass determine what developers call it:
+
+// 1. Regular Constructor Initialization (Passing Data/State)
+
+// When you pass primitive values or raw data that describe what the object is (like a name, age, or price), it is just standard object initialization.
+// csharp
+// public class User
+// {
+//     private readonly string _name;
+
+//     // Passing DATA: Not usually called Dependency Injection
+//     public User(string name) 
+//     {
+//         _name = name;
+//     }
+// }
+// Use code with caution.
+
+// 2. Constructor Injection (Passing Services/Dependencies)
+
+// When you pass other objects or interfaces that perform actions or provide services (like a logger, database connection, or email sender) so the class doesn't have to create them itself using new, that is Constructor Injection (the most common form of Dependency Injection).
+// csharp
+// public class OrderProcessor
+// {
+//     private readonly IEmailSender _emailSender;
+
+//     // Passing a SERVICE (especially via an interface): This is Constructor Injection
+//     public OrderProcessor(IEmailSender emailSender) 
+//     {
+//         _emailSender = emailSender;
+//     }
+// }
+// Use code with caution.
+
+// Quick Rule of Thumb
+
+// • Passing values/data (int, string, DateTime, a Customer record) → Constructor initialization (giving the object its state).
+// • Passing behavior/tools (ILogger, HttpClient, IPaymentGateway) → Constructor injection (giving the object the tools it needs to do its job without hardcoding them).
+
 
 //$ When to use:
 // When the dependency is strictly required for the class to function, or when it needs to be used across multiple methods within the class.
@@ -1605,8 +2308,7 @@
 // string name;
 // name ??= "Unknown"; // This will assign "Unknown" to name only if name is currently null, otherwise it will keep its existing value.
 
-//# The null-forgiving operator (!) is used to suppress the compiler's warning about potential null reference exceptions when you are 
-//  certain that a value will not be null.
+//# The null-forgiving operator (!) is used to suppress the compiler's warning about potential null reference exceptions when you are certain that a value will not be null.
 // Example:
 // string name = person!.Name; // This tells the compiler that person will not be null, even if it cannot be statically determined, 
 // and allows you to access the Name property without a warning about potential null reference exceptions. 
@@ -1684,8 +2386,7 @@
 // int number = 10;
 // double doubleNumber = (double)number; // Explicit casting from int to double
 // In this example, we explicitly cast the integer variable "number" to a double type using the (double) syntax.
-// C# also supports implicit casting, where the conversion is done automatically when there is no risk of data loss, such as when converting 
-// from a smaller numeric type to a larger numeric type (e.g., int to double).  
+// C# also supports implicit casting, where the conversion is done automatically when there is no risk of data loss, such as when converting from a smaller numeric type to a larger numeric type (e.g., int to double).  
 
 
 //? <> (Generic Types in C#)
@@ -1773,10 +2474,83 @@
 
 
 //# Example of using LINQ with Collections:
+// 1. Where
 // List<int> numbers = new List<int> { 1, 2, 3, 4, 5 };
 // var evenNumbers = numbers.Where(n => n % 2 == 0).ToList();
 // In this example, we use LINQ to filter the list of numbers and create a new list that contains only the even numbers. 
 // The lambda expression n => n % 2 == 0 is used to specify the condition for filtering the numbers.  
+
+
+// 2. Select
+// 3. Aggregate
+// 4. OrderBy
+// 5. GroupBy
+// 6. Join
+// 7. Distinct
+// 8. Any
+// 9. All
+// 10. Count
+
+// Example of using these Linq methods with collections:
+//  List<int> numbers = new List<int> { 1, 2, 3, 4, 5 };
+
+// List<int> numbers = new List<int> { 1, 2, 3, 4, 5 };
+
+//         // 2. Select: Transforms each element into a new form
+//         // Example: Multiply each number by 10
+//         var multiplied = numbers.Select(n => n * 10);
+//         // Result: 10, 20, 30, 40, 50
+
+//         // 3. Aggregate: Combines all elements into a single result using a custom formula
+//         // Example: Multiply all numbers together (1 * 2 * 3 * 4 * 5)
+//         int product = numbers.Aggregate((total, next) => total * next);
+//         // Result: 120
+
+//         // 4. OrderBy: Sorts elements in ascending order (use OrderByDescending for reverse)
+//         // Example: Sort numbers from smallest to largest
+//         var sorted = numbers.OrderBy(n => n);
+//         // Result: 1, 2, 3, 4, 5
+
+//         // 5. GroupBy: Groups elements that share a common attribute/key
+//         // Example: Group numbers into "Even" and "Odd"
+//         var grouped = numbers.GroupBy(n => n % 2 == 0 ? "Even" : "Odd");
+//         /* Result: 
+//            Group "Odd": 1, 3, 5
+//            Group "Even": 2, 4 
+//         */
+
+//         // 6. Join: Matches elements from two collections based on a common key
+//         // Example: Match numbers with a second list of labels
+//         var labels = new List<(int Id, string Name)> { (1, "One"), (3, "Three") };
+//         var joined = numbers.Join(
+//             labels,                  // Inner collection to join with
+//             num => num,              // Key from 'numbers'
+//             label => label.Id,       // Key from 'labels'
+//             (num, label) => $"{num} is {label.Name}" // Result format
+//         );
+//         // Result: "1 is One", "3 is Three"
+
+//         // 7. Distinct: Removes duplicate values
+//         // Example: Filter out repeating numbers
+//         var numbersWithDupes = new List<int> { 1, 2, 2, 3, 3, 3 };
+//         var unique = numbersWithDupes.Distinct();
+//         // Result: 1, 2, 3
+
+//         // 8. Any: Checks if AT LEAST ONE element meets a condition (returns bool)
+//         // Example: Is there any number greater than 4?
+//         bool hasGreaterThanFour = numbers.Any(n => n > 4);
+//         // Result: true
+
+//         // 9. All: Checks if EVERY element meets a condition (returns bool)
+//         // Example: Are all numbers positive (greater than 0)?
+//         bool allPositive = numbers.All(n => n > 0);
+//         // Result: true
+
+//         // 10. Count: Counts elements (can optionally take a condition)
+//         // Example: How many numbers are even?
+//         int evenCount = numbers.Count(n => n % 2 == 0);
+//         // Result: 2
+// //
 
 
 //? Extension method
