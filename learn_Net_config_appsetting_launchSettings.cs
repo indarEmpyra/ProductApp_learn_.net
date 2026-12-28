@@ -107,8 +107,6 @@
 // the right keys everywhere it's used.
 
 
-/*_______________________________________________________________________________________________________________________________ */
-
 //? Maintaining appsettings across a real dev workflow
 
 //# What actually belongs in appsettings.json (checked into git)?
@@ -256,3 +254,74 @@
 // (ConnectionStrings__DefaultConnection=... before `dotnet run`) and confirm via a breakpoint/log that
 // builder.Configuration.GetConnectionString("DefaultConnection") picks up the env var instead of the
 // value in appsettings.Development.json — this is the layering rule ("later source wins") in action.
+
+
+
+/* -------------------------------------*/
+
+//? How do set up an environemnt in .Net app?
+//  In .NET, you specify the active environment using the ASPNETCORE_ENVIRONMENT (for web apps/APIs) or DOTNET_ENVIRONMENT (for generic hosts, worker services, and console apps) environment variable.
+
+// When your app starts, .NET automatically loads appsettings.json first and then layers appsettings.{Environment}.json (e.g., appsettings.Production.json) on top of it, overriding matching keys like ConnectionStrings.
+// Where you set this depends on how you are running the application:
+
+//$ 1. Local Development (launchSettings.json)
+
+// During local development in Visual Studio, Rider, or VS Code, the environment is controlled inside Properties/launchSettings.json. You can define different profiles to quickly switch environments:
+// json
+// {
+//   "profiles": {
+//     "http": {
+//       "commandName": "Project",
+//       "dotnetRunMessages": true,
+//       "launchBrowser": true,
+//       "applicationUrl": "http://localhost:5000",
+//       "environmentVariables": {
+//         "ASPNETCORE_ENVIRONMENT": "Development"
+//       }
+//     },
+//     "StagingProfile": {
+//       "commandName": "Project",
+//       "environmentVariables": {
+//         "ASPNETCORE_ENVIRONMENT": "Staging"
+//       }
+//     }
+//   }
+// }
+// Use code with caution.
+// Note: launchSettings.json is only used on your local machine and is ignored when you publish/deploy your app.
+
+//$ 2. Command Line (dotnet run)
+
+// When running directly from the terminal, you can pass the --environment flag (which overrides launchSettings.json) or set the variable in your shell:
+// bash
+
+// Using the CLI flag (easiest)
+// dotnet run --environment Staging
+
+// Or using --launch-profile to target a specific profile in launchSettings.json
+// dotnet run --launch-profile StagingProfile
+// Use code with caution.
+
+//$ 3. Production & Hosting Servers
+
+// Once deployed, you set the variable at the operating system, container, or hosting platform level:
+
+// Hosting Method	Where to set ASPNETCORE_ENVIRONMENT
+// Linux / systemd	Inside your service unit file (e.g., /etc/systemd/system/myapp.service) under [Service]:
+// Environment=ASPNETCORE_ENVIRONMENT=Production
+// Windows / IIS	Inside web.config under <aspNetCore> -> <environmentVariables>, or via Windows System Environment Variables.
+// Docker	Inside your Dockerfile (ENV ASPNETCORE_ENVIRONMENT=Production) or in docker-compose.yml under the environment: key.
+// Cloud (Azure / AWS)	Azure App Service: Settings > Environment variables > App settings.
+// AWS Elastic Beanstalk / ECS: In the task definition or environment configuration properties.
+
+
+//$ How .NET Picks the Connection String
+
+// Once the environment is set (for example, to Staging), WebApplication.CreateBuilder(args) automatically wires up configuration in this exact order (later sources override earlier ones):
+// 1. appsettings.json (Base settings)
+// 2. appsettings.Staging.json (Overrides matching keys in appsettings.json)
+// 3. User Secrets (Only loaded if the environment is Development)
+// 4. OS / Host Environment Variables (e.g., ConnectionStrings__DefaultConnection)
+// 5. Command-line arguments
+// Tip: If you don't specify any environment variable at all, .NET defaults to Production.
