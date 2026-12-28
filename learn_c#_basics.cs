@@ -157,7 +157,7 @@
 // Unlike Java, where the class name must match the filename and hold a main method, C# looks for a static Main method (with a capital M) inside a class—traditionally named Program—located in Program.cs.
 
 
-// 1. The Traditional Entry Point
+//$ 1. The Traditional Entry Point
 
 // In standard C# setup, execution begins at the Main method, which is where your whole dependency injection setup is typically wired together and started.
 // csharp
@@ -175,7 +175,7 @@
 // }
 // Use code with caution.
 
-// 2. Modern C# (Top-Level Statements)
+//$ 2. Modern C# (Top-Level Statements)
 
 // In modern C# (C# 9 and later), Microsoft introduced top-level statements to reduce boilerplate code. You don't actually have to type class Program or static void Main anymore—you can just write your startup code directly at the top of Program.cs.
 // csharp
@@ -187,7 +187,7 @@
 // Use code with caution.
 // Under the hood, the C# compiler automatically wraps this code into a hidden Program class and a Main method for you when it builds the app.
 
-// 3. How it Connects to Dependency Injection (Composition Root)
+//$ 3. How it Connects to Dependency Injection (Composition Root)
 
 // In real-world C# apps (like ASP.NET Core web apps), Program.cs acts as the Composition Root—the single place at the very start of the app where all interfaces are mapped to concrete classes before the app begins running.
 // csharp
@@ -205,8 +205,9 @@
 // • Method Name: Must be Main (if written explicitly) and must be static so the runtime can call it without creating an instance of Program first.
 
 
-//$ Yes, the file and class can be named anything you want, and you don't even have to configure anything if there is only one Main method in your project.
-//$ However, if you have multiple Main methods or want to specify one explicitly, you can point the compiler to your chosen class. If there is no Main method at all in an executable app, the code won't compile.
+//$ Can the start file be named anything else other than program.cs ?
+//  Yes, the file and class can be named anything you want, and you don't even have to configure anything if there is only one Main method in your project.
+// However, if you have multiple Main methods or want to specify one explicitly, you can point the compiler to your chosen class. If there is no Main method at all in an executable app, the code won't compile.
 
 
 //$ 1. Can the file and class be named something else?
@@ -227,7 +228,7 @@
 // Use code with caution.
 // As long as this is the only Main method in your project, C# will find it and run it automatically without any extra setup.
 
-//$ 2. How to choose a specific entry point (if you have multiple)
+//$ 2. How to choose a specific entry point (if you have multiple Main methods)
 // If you have two classes with Main methods (for example, Bootstrap.Main and TestRunner.Main), the compiler will throw an error (CS0017: Program has more than one entry point defined).
 // To tell C# which class to use, set the <StartupObject> property in your project's .csproj file:
 // xml
@@ -246,6 +247,62 @@
 // What happens depends on the type of project you are building:
 // • Executable Apps (Console, Web, Desktop): If there is no Main method (and no top-level statements), the build fails immediately with compiler error CS5001: Program does not contain a static 'Main' method suitable for an entry point. Without an entry point, the operating system doesn't know where to begin executing instructions.
 // • Class Libraries (.dll files): If you are building reusable code meant to be imported by other projects (where <OutputType>Library</OutputType> is set in the .csproj), no Main method is needed. Libraries aren't meant to run on their own; they just provide classes and interfaces (like IEmailSender or OrderProcessor) to an executable project that does have a Main method.
+
+
+//$ Ho Main method connects the whole app
+// In C#, the Main method acts as the central orchestrator (or composition root) that connects to the rest of your program by referencing namespaces, creating objects, and calling methods across different files and classes.
+
+// Even if your application has hundreds of files, the compiler combines them into a single program (assembly), allowing Main to reach into any accessible part of the system.
+
+// 1. Bringing Other Files into Scope (using and Namespaces)
+
+// When your code is split across multiple files (e.g., OrderProcessor.cs, EmailSender.cs), C# uses namespaces to organize them. Main connects to those files in one of two ways:
+// • Adding a using directive at the top of Program.cs so you can use class names directly.
+// • Using the fully qualified name (NamespaceName.ClassName) inline.
+
+// 2. Instantiating Objects & Wiring Dependencies
+
+// Because Main is static, it cannot directly call non-static methods on other classes. Instead, Main acts like a factory floor—it builds the objects your system needs and plugs them into one another (often using constructors, like in Dependency Injection):
+// csharp
+// using MyApp.Notifications; // 1. Pull in the namespace from another file
+// using MyApp.Orders;
+
+// namespace MyApp
+// {
+//     class Program
+//     {
+//         static void Main(string[] args)
+//         {
+//             // 2. Create the building blocks (objects) from other classes
+//             IEmailSender emailSender = new SmtpEmailSender();
+
+//             // 3. Connect them together by passing one object into another
+//             OrderProcessor processor = new OrderProcessor(emailSender);
+
+//             // 4. Kick off the program's actual work
+//             processor.ProcessOrder(orderId: 101);
+//         }
+//     }
+// }
+// Use code with caution.
+
+// 3. Calling Static Helper Methods
+
+// If another class has static methods (like Math.Max() or a custom Logger.Log()), Main doesn't need to create an object with new. It connects directly using ClassName.MethodName().
+
+// 4. Pulling in External Libraries (NuGet & Class Libraries)
+
+// If parts of your system live in completely separate projects (like a DataAccess project or a third-party NuGet package):
+// 1. You add a Project Reference or Package Reference in your .csproj file.
+// 2. Once referenced, Main connects to them the exact same way—with a using statement and object creation.
+
+// How the Execution Flow Works
+
+// Think of Main as the first domino:
+// 1. The .NET runtime starts at Main.
+// 2. Main creates Object A and Object B, passing B into A.
+// 3. Main calls A.Start().
+// 4. Inside A.Start(), Object A calls methods on Object B, which might create Object C, and so on—creating a chain reaction across your entire codebase until the work finishes and control returns to Main to exit.
 
 
 
@@ -1842,7 +1899,7 @@
 //$ Explain this in simple words:
 // In simple terms, Dependency Injection is like giving a class the tools it needs instead of making it go out and find them itself. Imagine you have a car that needs an engine to run. Instead of the car building its own engine, you give it an engine when you create the car. This way, if you want to change the engine later (maybe to a more powerful one), you can do so easily without changing the car's code. Inversion of Control is the idea that instead of the car deciding how to get its engine, something else (like a factory or a DI container) decides and provides it. This makes your code cleaner, easier to test, and more flexible.
 
-// Inversion of Control (IoC) is the overarching design principle where a class gives up control over creating and managing its own dependencies, and Dependency Injection (DI) is the specific technique used to pass those dependencies in from the outside.
+//$ Inversion of Control (IoC) is the overarching design principle where a class gives up control over creating and managing its own dependencies, and Dependency Injection (DI) is the specific technique used to pass those dependencies in from the outside.
 // Think of IoC as the idea ("Don't make your own tools; let someone else hand them to you") and DI as the way you actually do it in code (passing IEmailSender into the constructor).
 
 // How Control Gets "Inverted"
@@ -1931,6 +1988,89 @@
 // • Passing behavior/tools (ILogger, HttpClient, IPaymentGateway) → Constructor injection (giving the object the tools it needs to do its job without hardcoding them).
 
 
+//$ Injecting interfaces for a logger, database connection, or email sender lets you swap real-world infrastructure for different environments (like local development, testing, or cloud production) without changing a single line of your core business code.
+
+// Here is how passing an interface helps in each of those three specific cases:
+
+// 1. Logger (ILogger)
+
+// Your business logic shouldn't care where logs go—it just wants to record what happened (_logger.LogInfo("Order placed")).
+// • Local Development: You can pass a ConsoleLogger so you can watch logs print live in your terminal while coding.
+// • Production (Live App): You can swap in a FileLogger or CloudLogger (like Azure Monitor or Datadog) so logs are saved permanently and searchable across servers.
+// • Unit Testing: You can pass a NullLogger (which does nothing) so your test console isn't flooded with noisy log messages, or a SpyLogger to verify that an error was properly logged when something failed.
+
+// 2. Database Connection / Repository (IDbConnection or IOrderRepository)
+
+// Database calls are slow, expensive, and require a running server. Injecting an interface keeps your business logic completely independent of the database engine.
+// • Swapping Databases: If you start with SQLite for a small prototype and later migrate to PostgreSQL or SQL Server, your OrderProcessor doesn't need to be rewritten—you just pass in the new database implementation.
+// • Fast Unit Testing (In-Memory Data): Running tests against a real database is slow and messy (tests can overwrite each other's data). By passing an InMemoryOrderRepository (which just stores items in a C# List<Order>), your tests run in milliseconds without needing a database installed on the machine.
+
+// 3. Email Sender (IEmailSender)
+
+// Sending emails relies on external third-party APIs and networks that you don't control.
+// • Avoiding Accidental Spam: While testing or debugging, you don't want to accidentally send 500 test receipts to real customers. Injecting a FakeEmailSender (or LocalFileEmailSender that saves .eml files to your desktop) lets you verify the email content safely.
+// • Switching Providers: If SendGrid raises its prices or goes down, you can write a MailgunEmailSender or AwsSesEmailSender implementing IEmailSender and swap it in from one central place.
+// • Simulating Failures: During testing, you can inject a BrokenEmailSender that throws a network timeout exception to verify your app handles email outages gracefully instead of crashing.
+
+
+//# Constructor Injection
+//  is a software design pattern where a class's required dependencies are passed directly into its constructor as parameters. Instead of the class creating its own dependent objects internally using the new keyword, an external framework or caller supplies those dependencies at the exact moment the class is instantiated.
+
+// This technique is the industry standard for achieving loose coupling, making applications significantly easier to test, maintain, and extend.
+
+// Standard Implementation Example
+// In a standard C# implementation, dependencies are represented by interfaces. The injected reference is typically saved into a private readonly field so it cannot be modified after initialization
+
+// csharp// 1. Define the abstraction
+// public interface IEmailService
+// {
+//     void SendEmail(string to, string message);
+// }
+
+// // 2. Client class using Constructor Injection
+// public class NotificationManager
+// {
+//     private readonly IEmailService _emailService;
+
+//     // The dependency is injected here via the constructor parameters
+//     public NotificationManager(IEmailService emailService)
+//     {
+//         _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
+//         nameof(emailService) is a built-in C# operator that returns the string name of the variable, which is useful for debugging and error messages.
+//     }
+
+//     public void NotifyUser(string email, string text)
+//     {
+//         // Use the injected service safely
+//         _emailService.SendEmail(email, text);
+//     }
+// }
+
+
+//$ Modern Syntax: Primary Constructors (C# 12+)
+// If you are using modern .NET, you can drastically reduce boilerplate code by utilizing C# 12 Primary Constructors. This syntax inline-declares the parameters directly on the class declaration definition:
+
+// The dependency is declared alongside the class name
+// public class ModernNotificationManager(IEmailService emailService)
+// "emailService" is a readonly field automatically generated by the compiler, which is of type IEmailService(which is an interface) and is initialized with the constructor parameter.
+
+
+//$ Could emailService be a class instead of an interface? Yes, but using an interface is preferred for flexibility and testability. It allows you to swap out different implementations without changing the dependent class.
+
+// That means we can send either an interface or a class as a dependency and use it in the same way. The only difference is that if you use a class, you are tightly coupling your code to that specific implementation, which can make testing and future changes more difficult.
+
+// Class or an Interface, we can use their methods in the same way. The only difference is that if you use a class, you are tightly coupling your code to that specific implementation, which can make testing and future changes more difficult.
+
+
+// {
+//     public void NotifyUser(string email, string text)
+//     {
+//        
+// The parameter is automatically in scope throughout the class
+//         emailService.SendEmail(email, text);
+//     }
+// }
+
 //$ When to use:
 // When the dependency is strictly required for the class to function, or when it needs to be used across multiple methods within the class.
 
@@ -1964,6 +2104,33 @@
 //     }
 // }
 
+// • In simple words: Instead of storing the dependency inside the class forever, you pass it directly into the one method that actually needs it, right when you call that method.
+// • When to use it: When only one method in the class needs the service, or when the dependency changes every time you call the method (e.g., passing a different payment method or tax calculator per order).
+
+// Code Example:
+
+// csharp
+// public class OrderProcessor
+// {
+//     // No field or property needed to store IEmailSender!
+
+//     // Method Injection: passed directly into the method that needs it
+//     public void CompleteOrder(string orderId, IEmailSender emailSender)
+//     {
+//         Console.WriteLine($"Order {orderId} completed.");
+
+//         // Used right here and then forgotten
+//         emailSender.Send($"Receipt for order {orderId}");
+//     }
+// }
+
+// // Usage:
+// var processor = new OrderProcessor();
+
+// // Pass the dependency only when calling CompleteOrder:
+// processor.CompleteOrder("ORD-123", new GmailSender());
+// processor.CompleteOrder("ORD-124", new SendGridSender()); // Easy to use a different one on the very next call!
+
 //#  Property (Setter) Injection
 //Dependencies are assigned to public, writable properties after the object has already been instantiated
 
@@ -1985,64 +2152,37 @@
 //     }
 // }
 
+// Property Injection (Optional Tools)
 
-//# Constructor Injection
-//  is a software design pattern where a class's required dependencies are passed directly into its constructor as parameters. Instead of the class creating its own dependent objects internally using the new keyword, an external framework or caller supplies those dependencies at the exact moment the class is instantiated.
+// • In simple words: You create the object first, and then optionally hand it a tool by setting a property from the outside. If you don't set the property, the class still works (usually falling back to a default or doing nothing).
+// • When to use it: When a dependency is optional (like a logger that isn't strictly required for the class to do its main job).
 
-// This technique is the industry standard for achieving loose coupling, making applications significantly easier to test, maintain, and extend.
+// Code Example:
 
-// Standard Implementation Example
-// In a standard C# implementation, dependencies are represented by interfaces. The injected reference is typically saved into a private readonly field so it cannot be modified after initialization
-
-// csharp// 1. Define the abstraction
-// public interface IEmailService
+// csharp
+// public class OrderProcessor
 // {
-//     void SendEmail(string to, string message);
-// }
+//     // Public property so the outside caller can set it AFTER creating the object
+//     public ILogger? Logger { get; set; }
 
-// // 2. Client class using Constructor Injection
-// public class NotificationManager
-// {
-//     private readonly IEmailService _emailService;
-
-//     // The dependency is injected here via the constructor parameters
-//     public NotificationManager(IEmailService emailService)
+//     public void ProcessOrder()
 //     {
-//         _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
-//$         nameof(emailService) is a built-in C# operator that returns the string name of the variable, which is useful for debugging and error messages.
-//     }
+//         // Use the logger only if someone provided one (the '?.' avoids a crash if it's null)
+//         Logger?.Log("Processing order...");
 
-//     public void NotifyUser(string email, string text)
-//     {
-//         // Use the injected service safely
-//         _emailService.SendEmail(email, text);
+//         Console.WriteLine("Order processed!");
 //     }
 // }
 
+// // Usage:
+// var processor = new OrderProcessor(); // Created without any arguments
 
-//# Modern Syntax: Primary Constructors (C# 12+)
-// If you are using modern .NET, you can drastically reduce boilerplate code by utilizing C# 12 Primary Constructors. This syntax inline-declares the parameters directly on the class declaration definition:
+// // Optionally inject the logger via the property:
+// processor.Logger = new ConsoleLogger(); 
 
-// The dependency is declared alongside the class name
-// public class ModernNotificationManager(IEmailService emailService)
-// "emailService" is a readonly field automatically generated by the compiler, which is of type IEmailService(which is an interface) and is initialized with the constructor parameter.
-
-
-//$ Could emailService be a class instead of an interface? Yes, but using an interface is preferred for flexibility and testability. It allows you to swap out different implementations without changing the dependent class.
-
-// That means we can send either an interface or a class as a dependency and use it in the same way. The only difference is that if you use a class, you are tightly coupling your code to that specific implementation, which can make testing and future changes more difficult.
-
-// Class or an Interface, we can use their methods in the same way. The only difference is that if you use a class, you are tightly coupling your code to that specific implementation, which can make testing and future changes more difficult.
+// processor.ProcessOrder();
 
 
-// {
-//     public void NotifyUser(string email, string text)
-//     {
-//        
-// The parameter is automatically in scope throughout the class
-//         emailService.SendEmail(email, text);
-//     }
-// }
 
 //# Key Benefits
 // Guaranteed Initialization: A class cannot be instantiated without providing its dependencies. This entirely prevents runtime NullReferenceException errors caused by missing setups.
@@ -2073,19 +2213,19 @@
 
 //# Closely Related Architectural Patterns
 // If you like the structural decoupling provided by constructor injection, you will frequently see these companion patterns in production codebases:
-// The Options Pattern: Used to inject strongly-typed configuration settings into a class via the IOptions<T> interface, following the exact same workflow as constructor injection.
 
-//# Factory Pattern: Used alongside DI when you cannot determine a dependency at compile time and need to generate objects dynamically at runtime based on user input or state.
+//$ The Options Pattern: Used to inject strongly-typed configuration settings into a class via the IOptions<T> interface, following the exact same workflow as constructor injection.
 
-//# Mediator Pattern (CQRS): Often implemented using libraries like MediatR, this pattern reduces direct constructor-to-constructor dependencies by routing all internal application communication through a single injected mediator service.
+//$ Factory Pattern: Used alongside DI when you cannot determine a dependency at compile time and need to generate objects dynamically at runtime based on user input or state.
+
+//$ Mediator Pattern (CQRS): Often implemented using libraries like MediatR, this pattern reduces direct constructor-to-constructor dependencies by routing all internal application communication through a single injected mediator service.
 
 
 
 //? Structs (value types)?
 //MARK: Structs
 // Structs are value types that are typically used to represent small, lightweight objects. 
-// They are stored on the stack and have value semantics, meaning that when you assign a struct to a new variable, it creates a copy of the 
-// struct rather than referencing the same object in memory.
+// They are stored on the stack and have value semantics, meaning that when you assign a struct to a new variable, it creates a copy of the struct rather than referencing the same object in memory.
 // Use case: Structs are often used for simple data structures that do not require inheritance or complex behavior. 
 // They are ideal for representing small, immutable data types such as points, rectangles, or complex numbers.
 // For example, you might define a struct called "Point" that has two properties, "X" and "Y", to represent a point in a 2D space. 
@@ -2122,27 +2262,6 @@
 // while classes are mutable and provide reference-based equality.
 // Records are ideal for representing data that should not change after it is created, while classes are better suited for scenarios 
 // where you need to represent objects with mutable state and complex behavior. 
-
-//? Nullable reference types
-//MARK: Nullable reference types
-// Nullable reference types are a feature in C# that allows you to indicate whether a reference type can be null or not.
-// By enabling nullable reference types, you can improve code safety and reduce the likelihood of null reference exceptions by explicitly marking reference types as nullable or non-nullable.
-
-// Example:
-// public class Person
-// {
-//     public string Name { get; set; } // Non-nullable reference type
-//    public string? Nickname { get; set; } // Nullable reference type
-// 
-
-// Use case: Nullable reference types are useful for improving code safety and reducing the likelihood of null reference exceptions. 
-// They allow you to explicitly indicate whether a reference type can be null or not, which can help catch potential null reference issues at compile time.
-// For example, if you have a method that takes a string parameter, you can mark it as nullable (string?) to indicate that it can accept null values, 
-// or you can mark it as non-nullable (string) to indicate that it should not accept null values.
-// By using nullable reference types, you can catch potential null reference issues at compile time, improving code safety and 
-// reducing the likelihood of runtime exceptions caused by null references. 
-
-
 
 
 
@@ -2214,7 +2333,7 @@
 //     Saturday     // 7
 // }
 
-// Why bother assigning values at all?
+//$ Why bother assigning values at all?
 // - Matching an external contract: e.g. mirroring a day-of-week convention where 1 = Sunday (some
 //   systems/APIs, and even .NET's own built-in System.Enum.DayOfWeek, use 0 = Sunday - so an explicit
 //   value lets your enum agree with whatever source you're integrating with, instead of relying on
@@ -2236,7 +2355,7 @@
 // }
 
 //? Delegates
-//Mark: Delegates
+//MARK: Delegates
 // Delegates are a type that represents references to methods with a specific parameter list and return type.
 // They are used to pass methods as arguments to other methods, allowing for flexible and reusable code
 // Use case: Delegates are often used for event handling, callbacks, and implementing the observer pattern.
@@ -2247,7 +2366,31 @@
 // public delegate void EventHandler(object sender, EventArgs e);
 
 
+//? Nullable reference types
+//MARK: Nullable reference types
+// Nullable reference types are a feature in C# that allows you to indicate whether a reference type can be null or not.
+// By enabling nullable reference types, you can improve code safety and reduce the likelihood of null reference exceptions by explicitly marking reference types as nullable or non-nullable.
+
+// Example:
+// public class Person
+// {
+//     public string Name { get; set; } // Non-nullable reference type
+//    public string? Nickname { get; set; } // Nullable reference type
+// 
+
+// Use case: Nullable reference types are useful for improving code safety and reducing the likelihood of null reference exceptions. 
+// They allow you to explicitly indicate whether a reference type can be null or not, which can help catch potential null reference issues at compile time.
+// For example, if you have a method that takes a string parameter, you can mark it as nullable (string?) to indicate that it can accept null values, 
+// or you can mark it as non-nullable (string) to indicate that it should not accept null values.
+// By using nullable reference types, you can catch potential null reference issues at compile time, improving code safety and 
+// reducing the likelihood of runtime exceptions caused by null references. 
+
+
+
+
+
 //? Optional chaining and Null coalescing operators
+//MARK: Operators 
 // // If customer, Address, or City is null, result will be null
 // string? city = customer?.Address?.City;
 
@@ -2376,8 +2519,26 @@
 //? Arrow Functions in C# (Lambda Expressions)
 // Lambda expressions are a concise way to represent anonymous methods using a special syntax.  
 // Example of a Lambda Expression:
+// // 1. Expression lambda (single-line, implicit return)
 // Func<int, int> square = x => x * x;
-// In this example, we define a lambda expression that takes an integer parameter x and returns the square of x.
+// Console.WriteLine(square(5)); // Output: 25
+
+// // 2. Multiple parameters (parentheses required)
+// Func<int, int, int> add = (a, b) => a + b;
+// Console.WriteLine(add(3, 4)); // Output: 7
+
+// // 3. No parameters (empty parentheses required)
+// Action greet = () => Console.WriteLine("Hello, C#!");
+// greet(); // Output: Hello, C#!
+
+// // 4. Statement lambda (curly braces for multi-line logic)
+// Func<int, int, int> multiply = (a, b) =>
+// {
+//     int result = a * b;
+//     return result;
+// };
+// Console.WriteLine(multiply(4, 6)); // Output: 24
+
 // Lambda expressions are often used in LINQ queries and for defining delegates or expression trees.
 
 //? Casting in C#
@@ -2391,23 +2552,91 @@
 
 //? <> (Generic Types in C#)
 //MARK: Generics
-// Generic types allow you to define classes, interfaces, and methods with a placeholder for the type of data they store or use. 
-// This allows for code reusability and type safety.
-// Example of a Generic Type:
-// public class Box<T>
+// Generic types in C# let you write reusable classes, interfaces, methods, and delegates with a placeholder for the data type (commonly <T>), delaying the specification of the actual type until the code is instantiated or called. This gives you type safety at compile time without sacrificing performance through boxing/unboxing or duplicating code for every data type.
+
+//$ Generic Class Example
+// Instead of writing separate storage classes for int, string, and custom objects, you can define a single class using a type parameter <T>:
+// csharp
+// using System;
+
+// // <T> is a placeholder for whatever type the caller chooses
+// public class DataStore<T>
 // {
-//     private T _value;
+//     public T Data { get; set; }
 
-//     public void Add(T value)
+//     public void Display()
 //     {
-//         _value = value;
+//         Console.WriteLine($"Stored Value: {Data} (Type: {typeof(T).Name})");
 //     }
+// }
 
-//     public T Get()
+// class Program
+// {
+//     static void Main()
 //     {
-//         return _value;
+//         // 1. Instantiate with string
+//         DataStore<string> textStore = new DataStore<string>();
+//         textStore.Data = "Hello Generics";
+//         textStore.Display(); // Output: Stored Value: Hello Generics (Type: String)
+
+//         // 2. Instantiate with int (Compile-time type safe!)
+//         DataStore<int> numberStore = new DataStore<int>();
+//         numberStore.Data = 42;
+//         // numberStore.Data = "Wrong type"; // <-- Compiler error! Prevents runtime bugs.
+//         numberStore.Display(); // Output: Stored Value: 42 (Type: Int32)
 //     }
-// } 
+// }
+
+
+//$ Generic Method Example
+
+// You can also apply generics to a single method inside a normal (non-generic) class:
+// csharp
+// public class Utility
+// {
+//     // Swaps two variables of any matching type
+//     public static void Swap<T>(ref T a, ref T b)
+//     {
+//         T temp = a;
+//         a = b;
+//         b = temp;
+//     }
+// }
+
+// // Usage:
+// int x = 10, y = 20;
+// Utility.Swap(ref x, ref y); // Type <int> is automatically inferred by the compiler
+// Use code with caution.
+
+//$ Generic Constraints (where)
+
+// By default, C# treats T as a basic object, meaning you cannot call specific methods or instantiate new T() inside the generic class. You can restrict T using the where keyword:
+// csharp
+// // T must be a class (reference type) and have a parameterless constructor
+// public class Repository<T> where T : class, new()
+// {
+//     public T CreateNew()
+//     {
+//         return new T(); // Only allowed because of the 'new()' constraint
+//     }
+// }
+// Use code with caution.
+
+// Constraint	Meaning
+// where T : struct	T must be a non-nullable value type (e.g., int, bool, custom struct).
+// where T : class	T must be a reference type (class, interface, delegate, array).
+// where T : new()	T must have a public parameterless constructor.
+// where T : IMyInterface	T must implement the specified interface.
+// where T : BaseClass	T must be or inherit from BaseClass.
+
+// 3. Generic Constraints (where)Export to Sheets
+
+// Why Use Generics?
+
+// • Reusability: Write the logic once and use it with int, string, or custom classes (like List<T> and Dictionary<TKey, TValue> in System.Collections.Generic).
+// • Type Safety: Errors are caught by the compiler rather than crashing at runtime with an InvalidCastException.
+// • Performance: Value types like int or double are stored directly without converting them to object (avoiding boxing/unboxing overhead).
+
 
 //? Collections in C#
 //MARK: Collections
@@ -2474,13 +2703,8 @@
 
 
 //# Example of using LINQ with Collections:
+
 // 1. Where
-// List<int> numbers = new List<int> { 1, 2, 3, 4, 5 };
-// var evenNumbers = numbers.Where(n => n % 2 == 0).ToList();
-// In this example, we use LINQ to filter the list of numbers and create a new list that contains only the even numbers. 
-// The lambda expression n => n % 2 == 0 is used to specify the condition for filtering the numbers.  
-
-
 // 2. Select
 // 3. Aggregate
 // 4. OrderBy
@@ -2496,6 +2720,11 @@
 
 // List<int> numbers = new List<int> { 1, 2, 3, 4, 5 };
 
+//        // 1. Where
+//        List<int> numbers = new List<int> { 1, 2, 3, 4, 5 };
+//        var evenNumbers = numbers.Where(n => n % 2 == 0).ToList();
+//        In this example, we use LINQ to filter the list of numbers and create a new list that contains only the even numbers. 
+// The lambda expression n => n % 2 == 0 is used to specify the condition for filtering the numbers.  
 //         // 2. Select: Transforms each element into a new form
 //         // Example: Multiply each number by 10
 //         var multiplied = numbers.Select(n => n * 10);
@@ -2600,6 +2829,28 @@
 // [Obsolete] – Generates a compiler warning or error when the marked code is used.
 // [Serializable] – Indicates that a class can be converted into a byte stream.
 
+
+//$ Example
+
+// using System;
+// using System.ComponentModel.DataAnnotations;
+// using System.Text.Json.Serialization;
+
+// public class User
+// {
+//     [Required(ErrorMessage = "Username is required")] // Validation metadata
+//     public string Username { get; set; }
+
+//     [JsonIgnore] // Tells System.Text.Json to skip this property when serializing
+//     public string PasswordHash { get; set; }
+
+//     // Triggers a compiler warning if another developer calls this method
+//     [Obsolete("Use LoginAsync() instead.", error: false)]
+//     public void Login()
+//     {
+//         Console.WriteLine("Legacy login...");
+//     }
+// }
 
 // //# Creating a Custom Attribute
 // // You can create custom attributes by inheriting from the System.Attribute base class. You can optionally use the [AttributeUsage] attribute to limit where your custom tag can be applied.
